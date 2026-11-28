@@ -76,6 +76,12 @@ ambar: {
 
     applyTheme(localStorage.getItem('theme') || DEFAULT_THEME);
 
+    // View transitions de Astro: por si las CSS vars del <html> se pierden
+    // en el swap, se reaplica el tema guardado en cada página.
+    document.addEventListener('astro:page-load', () => {
+        applyTheme(localStorage.getItem('theme') || DEFAULT_THEME);
+    });
+
     addEventListener('storage', e => e.key === 'theme' && applyTheme(e.newValue || DEFAULT_THEME));
     addEventListener('themeChanged', e => applyTheme(e.detail?.theme || DEFAULT_THEME));
 
