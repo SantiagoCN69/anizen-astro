@@ -233,8 +233,11 @@ const initFiltros = () => {
   cargarFiltrosDesdeUrl();
   const paginaInicial = getPaginaUrl();
   
-  // Petición inicial al cargar la página
-  aplicarFiltros(paginaInicial, !urlTieneFiltros() && paginaInicial === 1); 
+  // Petición inicial al cargar la página (se salta si la sección ya está
+  // cacheada en sesión: __seccionCache restauró el HTML renderizado).
+  if (!window.__seccionCache?.restaurada()) {
+    aplicarFiltros(paginaInicial, !urlTieneFiltros() && paginaInicial === 1);
+  }
 };
 
 const actualizarPaginaUI = () => {

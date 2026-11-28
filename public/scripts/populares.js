@@ -131,7 +131,8 @@ if (!window.__popularesGlobalBound) {
 document.addEventListener('astro:page-load', () => {
   if (!document.getElementById('populares')) return;
 
-  cargarPopulares();
+  // Sección ya cargada esta sesión: HTML restaurado por __seccionCache.
+  if (!window.__seccionCache?.restaurada()) cargarPopulares();
 
   const btns = document.querySelectorAll('#nav-populares .filtro-section > button');
   btns.forEach(btn => {

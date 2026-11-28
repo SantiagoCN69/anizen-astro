@@ -509,5 +509,7 @@ document.addEventListener('astro:page-load', () => {
     if (!document.getElementById('main-directorio-av1')) return;
     document.querySelectorAll('.filtro-opciones').forEach(f => f.addEventListener('click', e => e.stopPropagation()));
     bindFilterEvents();
-    cargarAnimesConCache();
+    // Si la sección ya se cargó esta sesión, index.js restauró su HTML:
+    // no repetir la petición (1 carga por sesión, como el vanilla).
+    if (!window.__seccionCache?.restaurada()) cargarAnimesConCache();
 });

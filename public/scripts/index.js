@@ -46,6 +46,51 @@ document.addEventListener('astro:page-load', async () => {
   }
 });
 
+// Caché de sesión del HTML renderizado de cada sección. Los módulos JS
+// persisten entre view transitions, así que este Map sobrevive a los swaps:
+// al volver a una sección se restaura el HTML al instante y los scripts de
+// sección consultan __seccionCache para saltarse el fetch (1 carga por sesión).
+window.__seccionCache = (() => {
+  const html = new Map();
+  const cargadas = new Set();
+  let observer = null;
+  let timer = null;
+
+  const clave = () => location.pathname + location.search;
+  const mainActual = () => document.querySelector('.content-section main') || document.querySelector('main');
+
+  const observar = (main) => {
+    if (observer) observer.disconnect();
+    observer = new MutationObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const m = mainActual();
+        if (m && m.innerHTML.length > 200) html.set(clave(), m.innerHTML);
+      }, 900);
+    });
+    observer.observe(main, { childList: true, subtree: true });
+  };
+
+  document.addEventListener('astro:page-load', () => {
+    const main = mainActual();
+    if (!main) return;
+    const guardado = html.get(clave());
+    // Restaurar en CADA visita (el DOM muere en cada swap) y marcar la
+    // sección como cargada para que los scripts salten el fetch.
+    if (guardado) {
+      main.innerHTML = guardado;
+      cargadas.add(clave());
+    }
+    observar(main);
+  });
+
+  return {
+    restaurada: (k) => cargadas.has(k ?? clave()),
+    marcar: (k) => cargadas.add(k ?? clave()),
+    clave,
+  };
+})();
+
 // Registro del Service Worker para PWA
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

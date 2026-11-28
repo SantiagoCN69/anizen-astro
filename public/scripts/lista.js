@@ -68,6 +68,9 @@ async function cargarLista(key) {
   if (!lista || lista.cargada) return;
   lista.cargada = true;
 
+  // lista.cargada persiste entre swaps: en visitas siguientes se salta el
+  // fetch y el HTML restaurado por __seccionCache llena el panel.
+
   const container = document.getElementById(lista.containerId);
   if (!container) return;
 
