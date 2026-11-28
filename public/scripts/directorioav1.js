@@ -399,7 +399,11 @@ if (hasFilters) {
     }
 
     const cachedData = localStorage.getItem(CACHE_KEY);
-    DOM.resultados.innerHTML = '<span class="span-carga">Cargando...</span>';
+    let cacheUtil = false;
+    try { cacheUtil = !!cachedData && JSON.parse(cachedData).page === currentPage; } catch {}
+    // Con cache el render es inmediato: no mostrar "Cargando..." (evita el
+    // parpadeo al volver a la sección en view transitions).
+    if (!cacheUtil) DOM.resultados.innerHTML = '<span class="span-carga">Cargando...</span>';
 
     try {
         if (cachedData) {

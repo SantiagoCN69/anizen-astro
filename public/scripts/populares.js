@@ -60,7 +60,18 @@ async function cargarPopulares() {
 
     if (!container) return;
 
-    container.innerHTML = '<span class="span-carga">Cargando animes populares...</span>';
+    // Caché en memoria/localStorage: al volver a la sección se pinta al
+    // instante y el fetch revalida en segundo plano (view transitions).
+    const cacheKey = `populares_cache_${rankingType}_${currentPage}`;
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(cacheKey)); } catch {}
+    if (cached?.animes?.length) {
+      renderizarResultados(cached.animes);
+      updatePagination(cached.paging);
+      centrarPaginacion();
+    } else {
+      container.innerHTML = '<span class="span-carga">Cargando animes populares...</span>';
+    }
 
     // Usar API de MAL v2 a través del proxy para obtener ranking
     const offset = (currentPage - 1) * 20;
@@ -70,6 +81,7 @@ async function cargarPopulares() {
       offset
     });
 
+    localStorage.setItem(cacheKey, JSON.stringify({ animes: malData.animes || [], paging: malData.paging }));
     renderizarResultados(malData.animes || []);
     updatePagination(malData.paging);
     centrarPaginacion();
