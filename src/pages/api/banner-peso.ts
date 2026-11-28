@@ -5,6 +5,8 @@ import type { APIRoute } from 'astro';
 // lentos). Solo se permiten hosts conocidos para evitar SSRF.
 
 const ALLOWED_HOSTS = new Set([
+  'cdn.animeav1.com',
+  'cdn.jkdesa.com',
   'anime.av1-mx.lat',
   'www.anime.av1-mx.lat',
   's4.anilist.co',
@@ -25,15 +27,24 @@ export const GET: APIRoute = async ({ url }) => {
     return new Response('Host no permitido', { status: 403 });
   }
 
+  const init = {
+    headers: { 'User-Agent': 'Mozilla/5.0' },
+    redirect: 'follow' as const,
+  };
   try {
-    const res = await fetch(imageUrl, {
-      method: 'HEAD',
-      signal: AbortSignal.timeout(10000),
-      headers: { 'User-Agent': 'AniZen/1.0' },
-    });
+    const res = await fetch(imageUrl, { ...init, method: 'HEAD', signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error('HEAD failed');
     const len = res.headers.get('content-length');
-    const bytes = len ? parseInt(len, 10) : null;
-    return new Response(JSON.stringify({ bytes }), {
+    if (len) {
+      const bytes = parseInt(len, 10);
+      return new Response(JSON.stringify({ bytes }), {
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600' },
+      });
+    }
+    const getRes = await fetch(imageUrl, { ...init, method: 'GET', signal: AbortSignal.timeout(15000) });
+    if (!getRes.ok) throw new Error('GET failed');
+    const buf = await getRes.arrayBuffer();
+    return new Response(JSON.stringify({ bytes: buf.byteLength }), {
       headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600' },
     });
   } catch {

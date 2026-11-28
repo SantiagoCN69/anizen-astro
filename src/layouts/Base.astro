@@ -80,6 +80,19 @@ const ogImage = image || `${SITE}/icons/ogimagen.png`;
     if (document.documentElement.style.cssText) {
       e.newDocument.documentElement.style.cssText = document.documentElement.style.cssText;
     }
+    // Shared-element transition tarjeta -> ficha: los view-transition-name
+    // del destino deben existir ANTES del swap (los scripts inline del body
+    // no siempre se re-ejecutan a tiempo). Se infieren del canonical /slug.
+    const portada = e.newDocument.getElementById('portada');
+    if (portada) {
+      const canon = e.newDocument.querySelector('link[rel="canonical"]')?.getAttribute('href') || '';
+      const slug = canon.split('/').filter(Boolean).pop() || '';
+      if (slug) {
+        portada.style.setProperty('view-transition-name', 'cover-' + slug);
+        e.newDocument.getElementById('titulo')?.style.setProperty('view-transition-name', 'title-' + slug);
+        e.newDocument.getElementById('rating')?.style.setProperty('view-transition-name', 'rating-' + slug);
+      }
+    }
   });
 </script>
 <!-- scripts base (sin bundling: mismos archivos que la versión vanilla) -->
