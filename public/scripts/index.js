@@ -385,11 +385,14 @@ function actualizarIndicadorActivo(targetItem = null) {
 
   if (!indicator || !sidebarUl) return;
 
-  // Si se proporciona un targetItem (hover), usar ese; si no, usar el activo
+  // Si se proporciona un targetItem (hover), usar ese; si no, usar el activo.
+  // En Astro .menu-item puede estar en el <a> dentro del <li> (en vanilla
+  // estaba en el <li> directo): normalizar al <li> para medir y validar.
   const itemToUse = targetItem || activeItem;
+  const liToUse = itemToUse?.closest('li') || itemToUse;
 
   // Evalúa si no hay ítem activo o si no pertenece directamente a la lista principal
-  const esDeListaPrincipal = itemToUse && itemToUse.parentElement === sidebarUl;
+  const esDeListaPrincipal = liToUse && liToUse.parentElement === sidebarUl;
 
   // Solo aplicar el fallback si NO estamos en modo hover (targetItem es null)
   if (!itemToUse || !esDeListaPrincipal) {
@@ -403,7 +406,7 @@ function actualizarIndicadorActivo(targetItem = null) {
 
   // Si el ítem es válido
   const ulRect = sidebarUl.getBoundingClientRect();
-  const itemRect = itemToUse.getBoundingClientRect();
+  const itemRect = liToUse.getBoundingClientRect();
 
   indicator.style.top = (itemRect.top - ulRect.top + 4) + 'px';
   indicator.style.height = (itemRect.height - 8) + 'px';
