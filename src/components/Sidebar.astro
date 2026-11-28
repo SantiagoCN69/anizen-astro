@@ -1,6 +1,8 @@
 <aside class="sidebar">
     <ul>
-            <li class="active-indicator"></li>
+            <!-- transition:persist: el indicador sobrevive al swap del body y
+                 se desliza desde la posición anterior en vez de recargar. -->
+            <li class="active-indicator" transition:persist></li>
             <li><a class="menu-item" href="/" data-target="Ultimos-Episodios" id="btn-ultimos-caps">
               <svg width="69" height="69" viewBox="0 0 69 69" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M28.2222 3.94446H41.2222M34.7222 40.3178L44.4722 30.7078M60.7222 40.3178C60.7222 54.471 49.0816 65.9445 34.7222 65.9445C20.3628 65.9445 8.72223 54.471 8.72223 40.3178C8.72223 26.1646 20.3628 14.6911 34.7222 14.6911C49.0816 14.6911 60.7222 26.1646 60.7222 40.3178Z" stroke="Currentcolor" stroke-width="4" stroke-linecap="round"/>
