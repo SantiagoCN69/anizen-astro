@@ -105,7 +105,7 @@ function activarTab(key, { actualizarUrl = true } = {}) {
   if (actualizarUrl) {
     // Ojo: la URL usa "?Lista&tab=..." (sin '=') porque el router de la app
     // parsea el primer parámetro como id de sección.
-    history.replaceState(null, '', `?Lista&tab=${key}`);
+    history.replaceState(null, '', `/lista?tab=${key}`);
   }
 }
 
@@ -176,7 +176,7 @@ function inicializar() {
     } else if (!tabUrl && tabActiva !== TAB_POR_DEFECTO) {
       // El menú global navega a "?Lista" sin tab: conservar la pestaña
       // activa en la URL para recargas y enlaces compartidos.
-      history.replaceState(null, '', `?Lista&tab=${tabActiva}`);
+      history.replaceState(null, '', `/lista?tab=${tabActiva}`);
     }
   });
 

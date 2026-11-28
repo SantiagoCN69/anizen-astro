@@ -94,10 +94,10 @@ const jsonLd = {
       <div id="header-ultcaps" class="header-section header-section1">
         <h2 data-text="Ver Todo">Últimos Episodios</h2>
         <span>Los episodios más recientes</span>
-        <button data-target="DirectorioAV1" type="button" class="menu-item" id="btn-ver-todo" title="Ver Todo">
+        <a href="/directorio" class="menu-item" id="btn-ver-todo" title="Ver Todo">
           <span>Ver Todo</span>
           <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M6 12H18M18 12L13 7M18 12L13 17" stroke="Currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
-        </button>
+        </a>
       </div>
       <div id="ultimos-episodios" class="grid-animes">
         <span class="init-loading-servidores">Iniciando servidores...<span class="contador"></span></span>
@@ -138,34 +138,6 @@ const jsonLd = {
   document.body.classList.add(savedCvPos);
 </script>
 
-    <section id="Lista" class="content-section hidden">
-      <span class="animacion-carga"></span>
-    </section>
-
-    <section id="Populares" class="content-section hidden">
-      <span class="animacion-carga"></span>
-    </section>
-
-    <section id="DirectorioAV1" class="content-section hidden">
-      <span class="animacion-carga"></span>
-    </section>
-
-    <section id="DirectorioJK" class="content-section hidden">
-      <span class="animacion-carga"></span>
-    </section>
-
-    <section id="Recomendaciones" class="content-section hidden">
-      <span class="animacion-carga"></span>
-    </section>
-    <section id="Preferencias" class="content-section hidden">
-      <span class="animacion-carga"></span>
-    </section>
-        <section id="Contacto" class="content-section hidden">
-      <span class="animacion-carga"></span>
-    </section>
-    <section id="Horarios" class="content-section hidden">
-      <span class="animacion-carga"></span>
-    </section>
   </main>
 
   <Footer />
@@ -175,4 +147,5 @@ const jsonLd = {
   <script is:inline type="module" src="/scripts/firebase-login.js" defer></script>
   <script is:inline type="module" src="/scripts/header.js" defer></script>
   <script is:inline type="module" src="/scripts/sidebar.js" defer></script>
+  <script is:inline type="module" src="/scripts/index.js" defer></script>
 </Base>

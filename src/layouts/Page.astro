@@ -1,0 +1,41 @@
+---
+import Base from './Base.astro';
+import NavPagination from '../components/NavPagination.astro';
+import Header from '../components/Header.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  ogType?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  styles?: string[];
+  /** Script de página en /scripts/ (se carga como módulo al final). */
+  script?: string;
+  /** style_index.css solo lo llevaban las secciones del SPA, no anime/ver. */
+  indexCss?: boolean;
+}
+
+const { styles = [], script, indexCss = true, ...baseProps } = Astro.props;
+---
+
+<Base {...baseProps} styles={[...(indexCss ? ['/styles/style_index.css'] : []), ...styles]}>
+  <NavPagination />
+  <div id="overlay"></div>
+  <div id="destellosfondo"></div>
+  <Header />
+  <Sidebar />
+
+  <slot />
+
+  <Footer />
+
+  <script is:inline type="module" src="/scripts/utils.js" defer></script>
+  <script is:inline type="module" src="/scripts/firebase-login.js" defer></script>
+  <script is:inline type="module" src="/scripts/header.js" defer></script>
+  <script is:inline type="module" src="/scripts/sidebar.js" defer></script>
+  <script is:inline type="module" src="/scripts/index.js" defer></script>
+  {script && <script is:inline type="module" src={script} defer></script>}
+</Base>

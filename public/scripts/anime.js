@@ -119,7 +119,7 @@ const renderGeneros = (container, generos) => {
       a.textContent = g;
       a.className = 'genre-link';
       const generoUrl = g.toLowerCase() === 'aventuras' ? 'aventura' : g;
-      a.href = `/?DirectorioAV1&genre=${quitarTildesYEspacios(generoUrl)}`;
+      a.href = `/directorio?genre=${quitarTildesYEspacios(generoUrl)}`;
 
 
       container.appendChild(a);
@@ -566,23 +566,23 @@ if (anime.estado) {
 }
   //Add rating
   if (anime.score && anime.score !== 0) {
-    infoParts.push(`<a href="/?Populares" class="span-text-anime1" id="scorecargado">${anime.score}</a>`);
+    infoParts.push(`<a href="/populares" class="span-text-anime1" id="scorecargado">${anime.score}</a>`);
   }
   // Add category
   if (categoriaTransformada && !categoriaTransformada.includes('Desconocido')) {
-    infoParts.push(`<a href="/?DirectorioAV1&category=${categoriaTransformada}" class="span-text-anime1" id="categoriacargado">${anime.category}</a>`);
+    infoParts.push(`<a href="/directorio?category=${categoriaTransformada}" class="span-text-anime1" id="categoriacargado">${anime.category}</a>`);
   }
   
   // Add year
   if (anime.startDate) {
     const yearMatch = String(anime.startDate).match(/(\d{4})/);
     const year = yearMatch ? yearMatch[1] : anime.startDate;
-    infoParts.push(`<a href="/?DirectorioAV1&minYear=${year}&maxYear=${year}" class="span-text-anime1" id="anocargado">${year}</a>`);
+    infoParts.push(`<a href="/directorio?minYear=${year}&maxYear=${year}" class="span-text-anime1" id="anocargado">${year}</a>`);
   }
   
   // Add status with icon
   if (anime.estado) {
-    infoParts.push(`<a href="/?DirectorioAV1&status=${estadoTransformado}" class="span-text-anime1 ${anime.estado.toLowerCase()}" id="statuscargado">${anime.estado}</a>`);
+    infoParts.push(`<a href="/directorio?status=${estadoTransformado}" class="span-text-anime1 ${anime.estado.toLowerCase()}" id="statuscargado">${anime.estado}</a>`);
   }
   
   // Join with spaces

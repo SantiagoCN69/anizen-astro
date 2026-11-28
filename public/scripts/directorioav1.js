@@ -181,7 +181,7 @@ async function cambiarPagina(page) {
         updatePagination(data);
 
         // Actualizar URL en el navegador
-        history.pushState({}, '', `?DirectorioAV1&${queryString}`);
+        history.pushState({}, '', `/directorio?${queryString}`);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
         console.error('Error al cambiar de página:', error);
@@ -254,8 +254,8 @@ async function ejecutarBusqueda(resetPage = true) {
     try {
         const data = await fetchData(apiUrl);
         
-        if (browserUrl) history.pushState({}, '', `?DirectorioAV1&${browserUrl}`);
-        else history.pushState({}, '', `?DirectorioAV1`);
+        if (browserUrl) history.pushState({}, '', `/directorio?${browserUrl}`);
+        else history.pushState({}, '', `/directorio`);
         
         renderizarResultados(data.animes);
         updatePagination(data); // Se actualizará correctamente basándose en currentPage
@@ -373,8 +373,7 @@ function bindFilterEvents() {
     DOM.btnLimpiarFiltros?.addEventListener('click', limpiarFiltros);
     
     DOM.btnFuenteDirectorio?.addEventListener('click', () => {
-        history.replaceState(null, '', `?DirectorioJK`);
-        mostrarSeccionDesdesearch();
+        location.href = '/directorio-jk';
     });
 
     // Scroll Horizontal

@@ -186,7 +186,7 @@ function crearmodal(user = false) {
         history.replaceState(null, '', '?Preferencias');
         window.dispatchEvent(new Event('searchchange'));
       } else {
-        window.location.href = '/?Preferencias';
+        window.location.href = '/preferencias';
       }
     });
   }
@@ -201,7 +201,7 @@ function crearmodal(user = false) {
         history.replaceState(null, '', '?Contacto');
         window.dispatchEvent(new Event('searchchange'));
       } else {
-        window.location.href = '/?Contacto';
+        window.location.href = '/contacto';
       }
     });
   }

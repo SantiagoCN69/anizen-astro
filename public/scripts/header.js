@@ -297,12 +297,12 @@ function renderizarBusquedasRecientes() {
       <h4>Tendencias</h4>
     </div>
     <div class="tendencias-tags">
-      <a href="/?DirectorioAV1&genero=isekai" class="tendencia-tag">isekai</a>
-      <a href="/?DirectorioAV1&temporada=invierno" class="tendencia-tag">Invierno</a>
-      <a href="/?DirectorioAV1&genero=shonen" class="tendencia-tag">shonen</a>
-      <a href="/?DirectorioAV1&genero=romance" class="tendencia-tag">romance</a>
-      <a href="/?DirectorioAV1&genero=seinen" class="tendencia-tag">seinen</a>
-      <a href="/?DirectorioAV1&fecha=2025" class="tendencia-tag">2025</a>
+      <a href="/directorio?genero=isekai" class="tendencia-tag">isekai</a>
+      <a href="/directorio?temporada=invierno" class="tendencia-tag">Invierno</a>
+      <a href="/directorio?genero=shonen" class="tendencia-tag">shonen</a>
+      <a href="/directorio?genero=romance" class="tendencia-tag">romance</a>
+      <a href="/directorio?genero=seinen" class="tendencia-tag">seinen</a>
+      <a href="/directorio?fecha=2025" class="tendencia-tag">2025</a>
     </div>
   `;
   dropdown.appendChild(tendenciasSection);
@@ -587,7 +587,7 @@ function agregarBotonBuscarIA(container, searchTerm, posicion) {
   cta.dataset.posicion = posicion;
   const boton = document.createElement('a');
   boton.className = 'btn-buscar-ia';
-  boton.href = `/?Recomendaciones&q=${encodeURIComponent(searchTerm)}`;
+  boton.href = `/recomendaciones?q=${encodeURIComponent(searchTerm)}`;
   boton.innerHTML = `<span>${posicion === 'antes' ? 'Mejorar la búsqueda con IA' : 'Buscar recomendaciones con IA'}</span>`;
 
   const mensaje = document.createElement('p');

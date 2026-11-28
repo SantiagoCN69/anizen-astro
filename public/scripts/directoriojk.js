@@ -28,8 +28,7 @@ const filtroMenus = [
 const filtroKeys = filtroMenus.map(([_, __, key]) => key);
 
 $('btn-fuente-directorio-JK')?.addEventListener('click', () => {
-   history.replaceState(null, '', `?DirectorioAV1`);
-   mostrarSeccionDesdesearch();
+   location.href = '/directorio';
 });
 
 const actualizarBoton = (idBtn, texto) => {
@@ -97,9 +96,7 @@ const actualizarUrlFiltros = (pagina = paginaActual, reemplazar = false) => {
   if (pagina > 1) params.set("p", pagina);
 
   const query = params.toString();
-  const nuevaUrl = estaEnIndex
-    ? (query ? `?DirectorioJK&${query}` : "?DirectorioJK")
-    : (query ? `?${query}` : "?DirectorioJK");
+  const nuevaUrl = query ? `/directorio-jk?${query}` : '/directorio-jk';
   const metodo = reemplazar ? "replaceState" : "pushState";
 
   if (window.location.search !== nuevaUrl) {
