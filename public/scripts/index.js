@@ -54,6 +54,12 @@ let userID = localStorage.getItem('userID') || "null";
 // el userID para que las listas y secciones lean las listas del usuario correcto.
 document.addEventListener('authStateReady', () => {
   userID = localStorage.getItem('userID') || "null";
+  // astro:page-load corre antes de que Firebase resuelva la sesión: si el
+  // usuario cerró sesión (o expiró) las secciones habrían renderizado con el
+  // userID viejo. Al resolverse auth hay que repintar "Continuar viendo".
+  if (esInicio() && typeof cargarUltimosCapsVistos === 'function') {
+    cargarUltimosCapsVistos();
+  }
 });
 
 // Todas las siluetas viven en el mismo path para que MorphSVG pueda interpolarlas.

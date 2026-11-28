@@ -262,3 +262,15 @@ document.addEventListener('astro:page-load', () => {
   inicializarSidebar('.sidebar', 'menu-toggle');
   cargarUltimosCapsVistos();
 });
+
+// Misma carrera que en index.js: el page-load corre antes de que Firebase
+// resuelva la sesión. Al llegar authStateReady hay que repintar el sidebar
+// con la identidad real (logout/expiración dejaban datos del usuario viejo).
+document.addEventListener('authStateReady', () => {
+  const userID = localStorage.getItem('userID') || 'null';
+  const cvSidebar = document.getElementById('continuar-viendo-sidebar');
+  if (cvSidebar && !localStorage.getItem(`ultimosCapsVistosCache_${userID}`)) {
+    cvSidebar.classList.add('hidden');
+  }
+  cargarUltimosCapsVistos();
+});
