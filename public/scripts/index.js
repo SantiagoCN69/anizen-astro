@@ -8,6 +8,7 @@ import { fetchMALRanking, MAL_RANKING_TYPES, MAL_RANKING_LABELS } from './mal-ap
 // solo existe en '/'; en el resto de rutas este módulo actúa como librería.
 const ES_INICIO = location.pathname === '/' || location.pathname === '';
 const RUTAS_SECCION = {
+  'Ultimos-Episodios': '/',
   'Lista': '/lista',
   'DirectorioAV1': '/directorio',
   'DirectorioJK': '/directorio-jk',
@@ -287,9 +288,10 @@ export function mostrarSeccionDesdesearch() {
     return;
   }
 
-  // URLs legacy ?Seccion → rutas limpias de Astro.
+  // URLs legacy ?Seccion → rutas limpias de Astro. Ultimos-Episodios es la
+  // propia home: no redirigir o navegar('/') entraría en bucle.
   const rutaSeccion = RUTAS_SECCION[id];
-  if (rutaSeccion) {
+  if (rutaSeccion && id !== 'Ultimos-Episodios') {
     navegar(rutaSeccion);
     return;
   }

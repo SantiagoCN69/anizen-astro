@@ -62,6 +62,17 @@ const ogImage = `${SITE}/icons/ogimagen.png`;
     document.write('<link rel="stylesheet" href="/styles/transition.css">');
   }
 </script>
+<script is:inline>
+  // View transitions: el <body> nuevo llega sin las clases de estado que los
+  // scripts aplicaron en el body anterior. Las copiamos ANTES del swap para
+  // evitar el flash de "sidebar expandida -> colapsada" y estado de usuario.
+  document.addEventListener('astro:before-swap', (e) => {
+    const persistentes = ['sidebar-Colapsard', 'animaciones-off', 'no-user', 'layout-horizontal'];
+    persistentes.forEach((cls) => {
+      if (document.body.classList.contains(cls)) e.newDocument.body.classList.add(cls);
+    });
+  });
+</script>
 <!-- scripts base (sin bundling: mismos archivos que la versión vanilla) -->
 <script is:inline src="/scripts/tema.js"></script>
 <script is:inline src="/scripts/animaciones.js"></script>
