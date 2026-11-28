@@ -42,7 +42,7 @@ function updateUIForUser(user) {
     const nombres = (user.displayName || '').split(' ');
     const primerNombre = nombres[0] || '';
     
-    btnLogin.innerHTML = `<img src="${user.photoURL || 'icons/user-solid.svg'}" alt="Foto de perfil"><span>${primerNombre}</span>`;
+    btnLogin.innerHTML = `<img src="${user.photoURL || 'icons/user-solid.svg'}" alt="Foto de perfil" width="28" height="28"><span>${primerNombre}</span>`;
     btnLogin.classList.remove('nouser');
     document.body.classList.remove('no-user');
   } else {
@@ -266,7 +266,7 @@ document.addEventListener('astro:page-load', () => {
     if (cachedName && localStorage.getItem('userID')) {
       document.body.classList.remove('no-user');
       btnLogin.classList.remove('nouser');
-      btnLogin.innerHTML = `<img src="${cachedPhoto || 'icons/user-solid.svg'}" alt="Foto de perfil"><span>${cachedName.split(' ')[0]}</span>`;
+      btnLogin.innerHTML = `<img src="${cachedPhoto || 'icons/user-solid.svg'}" alt="Foto de perfil" width="28" height="28"><span>${cachedName.split(' ')[0]}</span>`;
     } else {
       document.body.classList.add('no-user');
       updateUIForUser(null);
