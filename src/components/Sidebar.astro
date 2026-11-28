@@ -1,3 +1,12 @@
+---
+// En vanilla el bloque "Continuar viendo" del sidebar solo existia en
+// index.html (anime/ver tenian el suyo propio). Aqui el Sidebar es
+// compartido, asi que solo se renderiza donde se pida explicitamente.
+interface Props {
+  mostrarContinuarViendo?: boolean;
+}
+const { mostrarContinuarViendo = false } = Astro.props;
+---
 <aside class="sidebar">
     <ul>
             <!-- transition:persist: el indicador sobrevive al swap del body y
@@ -48,12 +57,14 @@
                   <span>Horarios</span>
                 </a></li>
           </ul>
+          {mostrarContinuarViendo && (
           <div id="continuar-viendo-sidebar">
             <h2>Continuar viendo</h2>
             <div id="ultimos-caps-viendo">
 
             </div>
           </div>
+          )}
           <div id="Colapsar-btn-container">
           <button type="button" title="Expandir" id="Colapsar-aside">
             <svg width="69" height="69" viewBox="0 0 69 69" fill="none" xmlns="http://www.w3.org/2000/svg">

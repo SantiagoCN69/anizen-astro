@@ -1,0 +1,12 @@
+name = "anizen-astro"
+compatibility_date = "2024-01-01"
+
+[vars]
+# Firebase web config (pública por diseño)
+FIREBASE_API_KEY = "tu_api_key_aqui"
+FIREBASE_AUTH_DOMAIN = "tu_project_id.firebaseapp.com"
+FIREBASE_PROJECT_ID = "tu_project_id"
+FIREBASE_STORAGE_BUCKET = "tu_project_id.appspot.com"
+FIREBASE_MESSAGING_SENDER_ID = "tu_sender_id"
+FIREBASE_APP_ID = "tu_app_id"
+FIREBASE_MEASUREMENT_ID = "tu_measurement_id"
