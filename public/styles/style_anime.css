@@ -198,6 +198,8 @@ body:not(.animaciones-off) header {
   border-radius: 14px;
   position: relative;
   z-index: 1;
+  width: 100%;
+  height: auto;
   aspect-ratio: 5 / 7;
   object-fit: cover;
 }
