@@ -25,11 +25,14 @@ const { styles = [], script, indexCss = true, sectionId, ...baseProps } = Astro.
 ---
 
 <Base {...baseProps} styles={[...(indexCss ? ['/styles/style_index.css'] : []), ...styles]}>
-  <NavPagination />
+  <!-- La nav inferior solo existe en las secciones del SPA (indexCss);
+       anime/ver tenian sidebar pero no indexpagination en vanilla. -->
+  {indexCss && <NavPagination />}
   <div id="overlay"></div>
   <div id="destellosfondo"></div>
   <Header />
-  <Sidebar />
+  <!-- anime/ver (indexCss=false) si llevaban "Continuar viendo" en su sidebar. -->
+  <Sidebar mostrarContinuarViendo={!indexCss} />
 
   {indexCss ? (
     // En el SPA vanilla el contenido vivía dentro de <section class="content-section">
