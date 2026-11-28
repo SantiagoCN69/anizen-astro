@@ -518,10 +518,6 @@ body:has(header.search-active) .logout-modal {
     display: none;
   }
 }
-/* Astro: .menu-item/.active-menu-item viven en el <a> interno del <li>. */
-.sidebar a.active-menu-item {
-  opacity: 1;
-}
 
 .sidebar > span {
   align-self: center;
@@ -591,15 +587,12 @@ body:has(header.search-active) .logout-modal {
 }
 
 .sidebar li:not(:has(> a)):hover, .sidebar li a:hover {
-
   opacity: 1;
 }
 
-
-.sidebar li:not(:has(> a)).active-menu-item {
-  opacity: 1
+.sidebar a.active-menu-item {
+  opacity: 1 !important;
 }
-
 .sidebar .active-indicator {
   padding: 0 !important;
   position: absolute;
