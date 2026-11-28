@@ -1922,10 +1922,9 @@ document.addEventListener('astro:page-load', () => {
   const isException = (element) => element?.closest(excepcionesSelector) !== null;
 
   // --- EVENTOS BÁSICOS ---
-  menuBtn.addEventListener("click", () => {
-    sidebar.classList.toggle("active");
-    menuBtn.classList.toggle("active");
-  });
+  // El click del menú lo liga sidebar.js (inicializarSidebar). Aquí había
+  // un segundo listener idéntico: los dos toggles se cancelaban y el
+  // sidebar no abría en las páginas sin nav inferior (anime/ver).
 
   // Reutilizamos la función global en lugar de repetir código
   sections.forEach(section => section.addEventListener("click", cerrarSidebar));
