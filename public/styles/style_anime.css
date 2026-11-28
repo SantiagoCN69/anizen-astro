@@ -74,7 +74,7 @@ body::after {
       var(--b) 96%
     );
 
-  z-index: -1;
+  z-index: -2;
   backdrop-filter: blur(0px);
   transition: backdrop-filter 0.3s ease;
 }
