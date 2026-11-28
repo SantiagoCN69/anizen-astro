@@ -2446,3 +2446,16 @@ textarea {
     justify-content: center;
   }
 }
+
+/* View Transitions para navegaciones de documento completo (MPA):
+   anime/ver usan data-astro-reload porque sus scripts no son
+   re-ejecutables en swaps. Asi la entrada sigue sintiendose app. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+  animation-timing-function: ease;
+}
