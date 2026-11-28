@@ -5,6 +5,22 @@ import Header from '../components/Header.astro';
 import Sidebar from '../components/Sidebar.astro';
 import Footer from '../components/Footer.astro';
 
+// URLs legacy del SPA ?Seccion=X -> rutas limpias (301).
+const RUTAS_LEGACY: Record<string, string> = {
+  Lista: '/lista',
+  DirectorioAV1: '/directorio',
+  DirectorioJK: '/directorio-jk',
+  Recomendaciones: '/recomendaciones',
+  Preferencias: '/preferencias',
+  Contacto: '/contacto',
+  Populares: '/populares',
+  Horarios: '/horarios',
+};
+const seccionLegacy = Astro.url.searchParams.get('Seccion');
+if (seccionLegacy && RUTAS_LEGACY[seccionLegacy]) {
+  return Astro.redirect(RUTAS_LEGACY[seccionLegacy], 301);
+}
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",

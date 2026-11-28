@@ -5,6 +5,8 @@ import AnimeDetail from '../components/AnimeDetail.astro';
 // Consolidación SEO: la ruta limpia es /slug; /anime?id= redirige.
 const idParam = Astro.url.searchParams.get('id');
 if (idParam) return Astro.redirect(`/${encodeURIComponent(idParam)}`, 301);
+// /anime sin id no tiene contenido: la ficha vive en /slug.
+return Astro.redirect('/', 301);
 ---
 
 <Page

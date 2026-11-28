@@ -1,0 +1,6 @@
+---
+const id = Astro.url.searchParams.get('id');
+const ep = Astro.url.searchParams.get('episode') || '1';
+if (id) return Astro.redirect(`/ver/${encodeURIComponent(id)}/${encodeURIComponent(ep)}`, 301);
+return Astro.redirect('/ver', 301);
+---
