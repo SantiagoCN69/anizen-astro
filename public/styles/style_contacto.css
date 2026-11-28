@@ -2,15 +2,6 @@
 #content-section-svg-dynamic:has(~ #Contacto:not(.hidden)) svg {
     padding-right: 12px !important;
 }
-.contacto-main {
-    min-height: 100dvh;
-    padding: 2rem;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
-    overflow: hidden;
-}
 
 @keyframes fadeInDown {
     from {
@@ -441,9 +432,6 @@ textarea[aria-invalid="true"]:focus {
 
 /* Responsive */
 @media (max-width: 768px) {
-    .contacto-main {
-        padding: 1rem;
-    }
     
     .contacto-form {
         padding: 1.5rem;
