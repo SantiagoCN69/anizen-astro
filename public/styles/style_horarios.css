@@ -24,11 +24,6 @@
   min-height: 44px;
 }
 
-.schedule-container {
-  width: min(100% - 2rem, 980px);
-  margin-inline: auto;
-}
-
 .btn-day {
   flex: 1;
   background-color: var(--p);
