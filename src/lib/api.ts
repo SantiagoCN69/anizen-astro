@@ -6,9 +6,13 @@ import { env as cfEnv } from 'cloudflare:workers';
 
 // Secrets de servidor: en Cloudflare llegan por cloudflare:workers env
 // (wrangler secret / vars); en dev también se acepta import.meta.env (.env).
-export function getEnv(_context: APIContext, key: string): string | undefined {
-  return (cfEnv as Record<string, string | undefined>)?.[key]
-    ?? (import.meta.env as Record<string, string | undefined>)[key];
+export function getEnv(context: APIContext, key: string): string | undefined {
+  // Intentar desde cloudflare:workers
+  if (cfEnv) {
+    return (cfEnv as Record<string, string | undefined>)[key];
+  }
+  // Fallback a import.meta.env para desarrollo local
+  return (import.meta.env as Record<string, string | undefined>)[key];
 }
 
 export function json(data: unknown, status = 200, headers: Record<string, string> = {}) {
