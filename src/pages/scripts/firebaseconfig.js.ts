@@ -42,7 +42,7 @@ export const GET: APIRoute = (context) => {
   return new Response(`export const firebaseConfig = ${JSON.stringify(cfg)};\n`, {
     headers: {
       'Content-Type': 'text/javascript; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600',
+      'Cache-Control': 'no-cache, no-store, must-revalidate',
     },
   });
 };

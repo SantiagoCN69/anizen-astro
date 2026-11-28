@@ -79,7 +79,7 @@ const crearHorarioCard = (anime) => {
 
   const card = document.createElement('a');
   card.className = 'anime-card anime-card-schedule';
-  card.href = `/${encodeURIComponent(id)}`; card.setAttribute("data-astro-reload", "");
+  card.href = `/${encodeURIComponent(id)}`
   card.id = `anime-${id}`;
   card.dataset.id = id;
   card.dataset.title = titleText.toLowerCase();

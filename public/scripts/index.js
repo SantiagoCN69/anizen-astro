@@ -21,6 +21,31 @@ const RUTAS_SECCION = {
   'Horarios': '/horarios',
 };
 
+// Páginas "pesadas" (ficha de anime y reproductor): sus scripts leen la URL
+// y ligan todo al evaluar el módulo, así que no pueden re-ejecutarse en un
+// swap del ClientRouter. En su lugar se re-importan con cache-bust en cada
+// astro:page-load: equivale a una carga fresca de la página pero dentro de
+// la transición, sin recargar el documento.
+// Solo la ficha de anime: ver.js NO es re-importable (su estado vive en
+// listeners globales - teclado, postMessage de vidrift - que se duplicarían
+// y romperían el player). /ver sigue con data-astro-reload.
+const PAGE_MODULES = [
+  { test: () => !!document.getElementById('portada'), src: '/scripts/anime.js' },
+];
+let pageModuleLoading = false;
+document.addEventListener('astro:page-load', async () => {
+  const target = PAGE_MODULES.find(p => p.test());
+  if (!target || pageModuleLoading) return;
+  pageModuleLoading = true;
+  try {
+    await import(`${target.src}?n=${Date.now()}`);
+  } catch (e) {
+    console.error('[page-module]', target.src, e);
+  } finally {
+    pageModuleLoading = false;
+  }
+});
+
 // Registro del Service Worker para PWA
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -968,7 +993,7 @@ function generarSlideHTML(a, i, usarBannerDinamico = false) {
           <a href="/ver/${a.id}/1" data-astro-reload class="hero-btn hero-btn--primary ${isPE ? 'hidden' : ''}">
             <span class="hero-btn__icon" aria-hidden="true"><svg viewBox="-3 0 28 28" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:sketch="http://www.bohemiancoding.com/sketch/ns" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --> <title>play</title> <desc>Created with Sketch Beta.</desc> <defs> </defs> <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" sketch:type="MSPage"> <g id="Icon-Set-Filled" sketch:type="MSLayerGroup" transform="translate(-419.000000, -571.000000)" fill="#000000"> <path d="M440.415,583.554 L421.418,571.311 C420.291,570.704 419,570.767 419,572.946 L419,597.054 C419,599.046 420.385,599.36 421.418,598.689 L440.415,586.446 C441.197,585.647 441.197,584.353 440.415,583.554" id="play" sketch:type="MSShapeGroup"> </path> </g> </g> </g></svg></span> Ver Ahora
           </a>
-          <a href="/${a.id}" data-astro-reload class="hero-btn hero-btn--secondary">
+          <a href="/${a.id}" class="hero-btn hero-btn--secondary">
             <span class="hero-btn__label">Más información</span>
             <span class="hero-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M6 12H18M18 12L13 7M18 12L13 17" stroke="Currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></span>
           </a>

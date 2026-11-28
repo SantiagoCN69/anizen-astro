@@ -312,7 +312,7 @@ function renderRelacionados(anime) {
             <span class="timeline-year">${item.yearStr}</span>
             ${lineaHtml}
           </div>
-          <a href="/${item.slug}" data-astro-reload class="timeline-card-link" id="anime-${item.id}">
+          <a href="/${item.slug}" class="timeline-card-link" id="anime-${item.id}">
             <div class="timeline-card-horizontal">
               <img src="${item.coverImage}" alt="${item.title}" class="timeline-cover" onerror="this.src='img/loading.png'" style="view-transition-name: cover-${item.slug}">
               <div class="timeline-info">
@@ -1087,11 +1087,10 @@ function setupInvertirButton() {
     }
 }
 
-// Inicializar cuando el DOM cargue
-document.addEventListener('DOMContentLoaded', () => {
-    setupInvertirButton();
-    setupFiltroBotones();
-});
+// El módulo solo se carga vía import dinámico en astro:page-load (DOM ya
+// listo y recién swapeado); DOMContentLoaded nunca dispararía aquí.
+setupInvertirButton();
+setupFiltroBotones();
 
 function setupFiltroBotones() {
     const botonesFiltro = document.querySelectorAll('.btn-filtro-cap');

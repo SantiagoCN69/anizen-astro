@@ -283,7 +283,7 @@ function renderizarBusquedasRecientes() {
     const item = document.createElement('div');
     item.className = 'busqueda-item';
     item.innerHTML = `
-      <a href="/${anime.id}" data-astro-reload class="busqueda-link">
+      <a href="/${anime.id}" class="busqueda-link">
         <img src="${anime.cover}" alt="${anime.title}">
         <div class="busqueda-info">
           <span class="busqueda-titulo">${anime.title}</span>
