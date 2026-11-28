@@ -63,7 +63,9 @@ async function bootRecomendaciones() {
         const botonGenerar = document.getElementById("generar-nuevas");
         if (user) {
             userid = user.uid;
-            obtenerFavoritosUsuario();
+            // Sección restaurada desde el caché de sesión: el HTML ya trae
+            // los favoritos renderizados, no releer Firestore.
+            if (!window.__seccionCache?.restaurada()) obtenerFavoritosUsuario();
             if (botonGenerar) {
                 botonGenerar.disabled = false;
                 botonGenerar.style.opacity = '1';
@@ -81,7 +83,10 @@ async function bootRecomendaciones() {
     });
 
     // Generar una búsqueda inicial. Si la URL trae ?q=, se prioriza esa búsqueda.
+    // Si la sección ya está cacheada en sesión se salta: regenerar cada vez
+    // cambiaba las sugerencias en cada visita (comportamiento no deseado).
     setTimeout(() => {
+        if (window.__seccionCache?.restaurada()) return;
         const btnGenerarPersonalizadas = document.getElementById("generar-personalizadas");
         if (btnGenerarPersonalizadas && !busquedaUrl) {
             btnGenerarPersonalizadas.click();
