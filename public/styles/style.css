@@ -2448,3 +2448,8 @@ textarea {
     justify-content: center;
   }
 }
+
+/* Astro: .menu-item/.active-menu-item viven en el <a> interno del <li>. */
+.sidebar a.active-menu-item {
+  opacity: 1;
+}
