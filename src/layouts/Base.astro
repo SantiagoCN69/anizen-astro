@@ -74,6 +74,12 @@ const ogImage = image || `${SITE}/icons/ogimagen.png`;
     persistentes.forEach((cls) => {
       if (document.body.classList.contains(cls)) e.newDocument.body.classList.add(cls);
     });
+    // Las CSS vars del tema viven en el <html> inline style, que también se
+    // reemplaza en el swap: copiar el cssText completo evita el flash al
+    // tema por defecto antes de que astro:page-load lo reaplique.
+    if (document.documentElement.style.cssText) {
+      e.newDocument.documentElement.style.cssText = document.documentElement.style.cssText;
+    }
   });
 </script>
 <!-- scripts base (sin bundling: mismos archivos que la versión vanilla) -->
