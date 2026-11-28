@@ -1,0 +1,79 @@
+---
+import { ClientRouter } from 'astro:transitions';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  ogType?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Hojas de estilo extra de la página (se cargan tras style.css). */
+  styles?: string[];
+}
+
+const SITE = 'https://ani.zenlite.workers.dev';
+const {
+  title = 'AniZen - Anime Online Sin Anuncios | Streaming Gratis HD',
+  description = 'Disfruta de anime online gratis en HD sin anuncios. Miles de series y películas en español. Streaming de alta velocidad, seguro y sin publicidad invasiva.',
+  canonical = `${SITE}/`,
+  ogType = 'website',
+  jsonLd,
+  styles = [],
+} = Astro.props;
+
+const ogImage = `${SITE}/icons/ogimagen.png`;
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>{title}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content={description}>
+<meta name="author" content="Santiago Cardona Nossa">
+<meta name="robots" content="index, follow">
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content={ogType}>
+<meta property="og:url" content={canonical}>
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:image" content={ogImage}>
+<meta property="og:image:alt" content="AniZen - Anime online gratis en HD sin anuncios">
+<meta property="og:image:width" content="1672">
+<meta property="og:image:height" content="941">
+<meta property="og:site_name" content="AniZen">
+<meta property="og:locale" content="es_ES">
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content={canonical}>
+<meta name="twitter:title" content={title}>
+<meta name="twitter:description" content={description}>
+<meta name="twitter:image" content={ogImage}>
+{jsonLd && (Array.isArray(jsonLd) ? jsonLd : [jsonLd]).map((data) => (
+  <script type="application/ld+json" set:html={JSON.stringify(data)} />
+))}
+<link rel="canonical" href={canonical}>
+<link rel="icon" type="image/png" href="/icons/icon3.png">
+<link rel="apple-touch-icon" sizes="256x256" href="/icons/icon3.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="shortcut icon" href="/icons/icon3.png" type="image/x-icon">
+<script is:inline>
+  if (localStorage.animaciones === 'true') {
+    document.write('<link rel="stylesheet" href="/styles/transition.css">');
+  }
+</script>
+<!-- scripts base (sin bundling: mismos archivos que la versión vanilla) -->
+<script is:inline src="/scripts/tema.js"></script>
+<script is:inline src="/scripts/animaciones.js"></script>
+<script is:inline src="https://cdn.jsdelivr.net/npm/gsap@3.14.0/dist/gsap.min.js" defer></script>
+<script is:inline src="https://cdn.jsdelivr.net/npm/gsap@3.14.0/dist/MorphSVGPlugin.min.js" defer></script>
+<!-- styles globales -->
+<link rel="stylesheet" href="/styles/fonts.css">
+<link rel="stylesheet" href="/styles/style.css">
+{styles.map((href) => <link rel="stylesheet" href={href} />)}
+<ClientRouter />
+</head>
+<body>
+  <slot />
+</body>
+</html>

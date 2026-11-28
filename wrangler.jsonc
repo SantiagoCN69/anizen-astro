@@ -1,0 +1,5 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "anizen-astro",
+  "compatibility_date": "2025-11-28"
+}

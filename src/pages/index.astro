@@ -1,0 +1,178 @@
+---
+import Base from '../layouts/Base.astro';
+import NavPagination from '../components/NavPagination.astro';
+import Header from '../components/Header.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Footer from '../components/Footer.astro';
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "AniZen",
+  "alternateName": ["Anime sin anuncios", "Anime online gratis", "Anime HD sin publicidad"],
+  "url": "https://ani.zenlite.workers.dev/",
+  "description": "Disfruta de anime online gratis en HD sin anuncios ni pop-ups. Miles de series y películas de anime en español.",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://ani.zenlite.workers.dev/buscar?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "AniZen"
+  }
+};
+---
+
+<Base
+  title="AniZen - Anime Online Sin Anuncios | Streaming Gratis HD"
+  description="Disfruta de anime online gratis en HD sin anuncios. Miles de series y películas en español. Streaming de alta velocidad, seguro y sin publicidad invasiva."
+  canonical="https://ani.zenlite.workers.dev/"
+  jsonLd={jsonLd}
+  styles={['/styles/style_index.css']}
+>
+  <NavPagination />
+  <div id="overlay"></div>
+
+  <div id="destellosfondo"></div>
+  <Header />
+
+  <Sidebar />
+
+  <main>
+    <!-- Permanece fuera de las secciones ocultables: MorphSVG solo transforma este path. -->
+    <section class="content-section" id="content-section-svg-dynamic">
+    <svg class="dynamic-header-icon hidden" viewBox="0 0 65 65" width="52" height="52" aria-hidden="true" focusable="false">
+      <path id="dynamic-icon-path" d="M32.5 5a27.5 27.5 0 1 1 0 55 27.5 27.5 0 0 1 0-55Z" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    </section>
+
+    <section id="Busqueda-Resultados" class="content-section hidden">
+      <div class="header-section" id="header-section-busqueda">
+        <svg class="svg-header" width="69" height="69" viewBox="0 0 69 69" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M62.001 32.5715C62.001 27.1214 60.3848 21.7936 57.357 17.2621C54.3291 12.7305 50.0257 9.19856 44.9904 7.11292C39.9551 5.02727 34.4144 4.48163 29.0691 5.54491C23.7237 6.60815 18.8138 9.2327 14.96 13.0865C11.1062 16.9402 8.48172 21.8501 7.41844 27.1955C6.35519 32.5409 6.90099 38.0816 8.98662 43.1166C11.0723 48.1519 14.6042 52.4556 19.1358 55.4835C23.6674 58.5113 28.995 60.1275 34.445 60.1275" stroke="currentColor" style="stroke:currentColor;stroke-opacity:1;" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M6.88898 32.5714H62.001" stroke="currentColor" style="stroke:currentColor;stroke-opacity:1;" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M34.445 60.1275C29.1266 60.1275 24.8004 47.7824 24.8004 32.5715C24.8004 17.3605 29.1266 5.01538 34.445 5.01538C39.7633 5.01538 44.0896 17.3605 44.0896 32.5715" stroke="currentColor" style="stroke:currentColor;stroke-opacity:1;" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M51.9957 59.7693C57.3223 59.7693 61.6403 55.4513 61.6403 50.1247C61.6403 44.7981 57.3223 40.4801 51.9957 40.4801C46.6691 40.4801 42.3511 44.7981 42.3511 50.1247C42.3511 55.4513 46.6691 59.7693 51.9957 59.7693Z" stroke="currentColor" style="stroke:currentColor;stroke-opacity:1;" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M64.7561 62.8834L58.804 56.9589" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h2 data-text="Resultados" id="busqueda-h2">Resultados de búsqueda</h2>
+      </div>
+      <div id="resultados-busqueda" class="grid-animes">
+        <div id="init-loading-servidores-busqueda" class="init-loading-servidores"><span id="contador-busqueda" class="span-carga"></span></div>
+      </div>
+    </section>
+
+    <section id="Ultimos-Episodios" class="content-section">
+      <section id="hero-slider" class="hero-slider" aria-label="Destacados del directorio"></section>
+      <div id="section-continuar-viendo">
+        <div class="header-section header-section1">
+          <h2 data-text="Continuar Viendo">Continuar Viendo</h2>
+          <span>Retoma donde lo dejaste</span>
+          <button type="button" class="scroll-btn-prev scroll-btn" aria-label="Anterior">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <button type="button" class="scroll-btn-next scroll-btn" aria-label="Siguiente">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+        <script is:inline>
+          const userID = localStorage.getItem('userID');
+          const cachekey = "ultimosCapsVistosCache_" + userID;
+          if (!userID || userID === 'null' || localStorage.getItem(cachekey) === null) {
+            document.getElementById('section-continuar-viendo').classList.add('hidden');
+          }
+        </script>
+        <div id="section-ultimos-caps-viendo" class="continuar-viendo-grid"></div>
+      </div>
+      <div id="sections-ultcaps-historial">
+      <div id="section-ultcaps">
+      <div id="header-ultcaps" class="header-section header-section1">
+        <h2 data-text="Ver Todo">Últimos Episodios</h2>
+        <span>Los episodios más recientes</span>
+        <button data-target="DirectorioAV1" type="button" class="menu-item" id="btn-ver-todo" title="Ver Todo">
+          <span>Ver Todo</span>
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M6 12H18M18 12L13 7M18 12L13 17" stroke="Currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
+        </button>
+      </div>
+      <div id="ultimos-episodios" class="grid-animes">
+        <span class="init-loading-servidores">Iniciando servidores...<span class="contador"></span></span>
+      </div>
+
+      </div>
+      <div id="section-populares-preview" class="hidden">
+        <div class="header-section header-section1" id="header-populares-preview">
+          <h2>Populares</h2>
+          <span id="populares-preview-filtro">Selección aleatoria del ranking</span>
+          <button type="button" class="scroll-btn-prev scroll-btn" aria-label="Anterior">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <button type="button" class="scroll-btn-next scroll-btn" aria-label="Siguiente">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+        <div id="populares-preview" class="continuar-viendo-grid"></div>
+      </div>
+      <div id="section-historial" class="hidden">
+        <div class="header-section header-section1" id="header-section-historial">
+        <h2>Historial</h2>
+        <span>Los últimos animes que te interesaron</span>
+        </div>
+        <div id="historial" class="grid-animes hidden"></div>
+      </div>
+    </div>
+
+    </section>
+
+<script is:inline>
+  const savedCvPos = localStorage.getItem('continuar_viendo_pos') || 'cv-main';
+
+  document.body.classList.add(savedCvPos);
+</script>
+
+    <section id="Lista" class="content-section hidden">
+      <span class="animacion-carga"></span>
+    </section>
+
+    <section id="Populares" class="content-section hidden">
+      <span class="animacion-carga"></span>
+    </section>
+
+    <section id="DirectorioAV1" class="content-section hidden">
+      <span class="animacion-carga"></span>
+    </section>
+
+    <section id="DirectorioJK" class="content-section hidden">
+      <span class="animacion-carga"></span>
+    </section>
+
+    <section id="Recomendaciones" class="content-section hidden">
+      <span class="animacion-carga"></span>
+    </section>
+    <section id="Preferencias" class="content-section hidden">
+      <span class="animacion-carga"></span>
+    </section>
+        <section id="Contacto" class="content-section hidden">
+      <span class="animacion-carga"></span>
+    </section>
+    <section id="Horarios" class="content-section hidden">
+      <span class="animacion-carga"></span>
+    </section>
+  </main>
+
+  <Footer />
+
+  <!-- scripts de página (módulos nativos, sin bundling) -->
+  <script is:inline type="module" src="/scripts/utils.js" defer></script>
+  <script is:inline type="module" src="/scripts/firebase-login.js" defer></script>
+  <script is:inline type="module" src="/scripts/header.js" defer></script>
+  <script is:inline type="module" src="/scripts/sidebar.js" defer></script>
+</Base>

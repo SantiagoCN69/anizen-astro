@@ -1,0 +1,1163 @@
+@import url('fonts.css');
+
+.no-user .sidebar ul > li:nth-of-type(2),
+.no-user #continuar-viendo-sidebar {
+  display: none;
+}
+
+body {
+  overflow-x: hidden !important;
+  overflow-y: auto;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: var(--b);
+  background-attachment: fixed;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: var(--background-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: -1;
+  opacity: 0;
+  filter: blur(30px) brightness(0.12);
+}
+
+body.fondo-animado::before {
+  animation: cargafondo 1s ease-out forwards;
+}
+
+@keyframes cargafondo {
+  0% {
+    opacity: 0;
+    transform: scale(2.0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(2.2);
+  }
+}
+@media (max-width: 600px) {
+body:not(.animaciones-off) header {
+  background: transparent;
+  border-color: transparent;
+}
+.sidebar.active ~ header {
+  background: var(--b);
+  border-color: var(--br);
+}
+}
+.title {
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.1);
+}
+
+main {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin-top: calc(80px + 2rem);
+  margin-bottom: 1.5rem;
+  margin-inline: 2rem;
+  margin-inline-end: 1rem;
+  width: calc(100% - 3rem);
+  min-height: unset !important;
+}
+
+main > section:nth-child(1) {
+  width: calc(100% - 263px - 2rem);
+  display: flex;
+  flex-direction: column;
+  gap:15px;
+}
+main > section:nth-child(2) {
+  position: relative;
+  margin-top: 37px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+#sugerencias {
+  width: 100%;
+  display: none;
+  flex-direction: column;
+  gap: 1rem;
+  flex: 0 0 100%;
+}
+#noticias_container {
+  min-width: 263px;
+  padding-right: 5px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overflow-y: auto;
+  gap: 15px;
+  position: relative;
+  /* height: clamp(400px, calc(100dvh - 219px), 1000px); */
+}
+/* La barra solo se oculta cuando la lista es horizontal (<=1100px);
+   en escritorio el scroll vertical muestra la barra nativa. */
+@media (max-width: 1100px) {
+  #noticias_container {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  #noticias_container::-webkit-scrollbar {
+    display: none;
+  }
+}
+@media (min-width: 1101px) {
+  /* La sección de noticias toma la altura exacta de la del reproductor:
+     contain:size hace que su contenido no infle la fila flex, y la caja
+     interna crece con flex para mantener el scroll vertical. */
+  main > section:nth-child(2) {
+    contain: size;
+  }
+.sugerencias-header {
+  min-height: 31px;
+}
+  /* Vertical: sin botones ni espacio extra, solo el título. */
+  .noticias-header .scroll-btn {
+    display: none;
+  }
+}
+
+.tarjeta-noticia {
+  cursor: pointer;
+  margin-inline: auto;
+  width: 250px;
+  height: 137px;
+  border-radius: 14px;
+  box-shadow: 0 4px 6px #0000001a;
+  position: relative;
+  overflow: hidden;
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+.tarjeta-noticia::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(var(--bgt),.6));
+  filter: invert(100%);
+  z-index: 1;
+}
+.noticia-fecha, .noticia-titulo {
+  position: absolute;
+  z-index: 2;
+}
+.noticia-imagen {
+  width: 100%;
+  height: 100%;
+  object-position: center;
+  object-fit: cover;
+  border-radius: 14px;
+}
+#links {
+  height: 22px;
+  font-weight: bold;
+  display: flex;
+  gap: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#links > span {
+  opacity: .7;
+  color: var(--t1);
+}
+
+.btn-volver {
+  color: var(--t1);
+  width: fit-content;
+  transition: transform .3s, color .3s, opacity .3s;
+  opacity: .7;
+}
+#btn-volver-anime {
+    text-transform: capitalize;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#btn-volver-inicio::before {
+  transition: background-color .3s;
+  content: "";
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  margin-inline-end: 5px;
+  margin-bottom: -1.5px;
+  background-color: var(--t1);
+  -webkit-mask: url('/icons/house-solid.svg') no-repeat center;
+  -webkit-mask-size: contain;
+  mask: url('/icons/house-solid.svg') no-repeat center;
+  mask-size: contain;
+}
+
+.btn-volver:hover {
+  color: var(--btn);
+  opacity: 1;
+}
+#btn-volver-inicio:hover::before {
+  background-color: var(--btn);
+}
+.btn-volver:active {
+  transform: scale(.95);
+}
+.noticia-titulo {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: 1rem;
+  color: var(--t1);
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  text-wrap-mode: wrap;
+  height: fit-content;
+}
+
+.noticia-fecha {
+  top: 10px;
+  left: 10px;
+  background: color-mix(in srgb, var(--btn) 30%, transparent);
+  color: var(--t1);
+  padding: 3px 8px;
+  border-radius: 24px;
+  backdrop-filter: blur(20px);
+  font-size: 0.7rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.contenedor-btn-cap {
+  justify-content: space-between;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.btn-cap, h3 {
+  text-wrap-mode: nowrap;
+  height: 31px;
+  font-weight: 600;
+  font-size: 1.5rem;
+  color: var(--t1);
+  font-family: 'Oxanium', sans-serif;
+}
+
+
+.buttons-container {
+  width: 163px;
+  transition: width 0.3s ease;
+}
+.buttons-container.con-descarga {
+  width: calc(163px + 31px + 8px);
+}
+.buttons-container, #share {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 8px;
+}
+#share, #cine, #descargar, #btn-estado-episodio {
+  background: color-mix(in srgb, var(--p) 50%, var(--br) 50%);
+  border: none;
+  border-radius: 99px;
+  width: 31px;
+  height: 31px;
+  display: flex;
+  padding: 5px;
+  align-items: center;
+  justify-content: center;
+  transition: filter .3s;
+}
+
+#btn-estado-episodio {
+  padding-inline: 15px;
+  width: auto;
+}
+#btn-estado-episodio.visto {
+  background: #17231F;
+}
+
+.texto-estado-episodio {
+  font-size: 0.9rem;
+  margin-left: 5px;
+  color: var(--t1);
+  opacity: .6;
+  transition: opacity .3s, color .3s;
+  font-family: 'Manrope', sans-serif;
+}
+
+.visto .texto-estado-episodio {
+  color: #65C9A5 !important;
+  opacity: 1;
+}
+
+#btn-estado-episodio::before {
+  transition: opacity .3s, color .3s;
+  content: "";
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  background-color: var(--t1);
+  opacity: .6;
+  -webkit-mask-size: contain;
+  -webkit-mask: url('../icons/eye-slash-solid.svg') no-repeat center;
+  mask-size: contain;
+  mask: url('../icons/eye-slash-solid.svg') no-repeat center;
+}
+#btn-estado-episodio.visto::before {
+  content: "";
+  -webkit-mask-size: contain;
+  background-color: #00D9A3;
+  opacity: 1;
+  -webkit-mask: url('../icons/eye-solid.svg') no-repeat center;
+  mask-size: contain;
+  mask: url('../icons/eye-solid.svg') no-repeat center;
+}
+@media (hover: hover) {
+  #btn-estado-episodio:hover, #share:hover, #cine:hover, #descargar:hover {
+    filter: brightness(1.2);
+  }
+}
+
+#cine {
+  padding-left: 8px;
+}
+.cine {
+  cursor:alias
+}
+#cine-overlay {
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9998;
+  pointer-events: none;
+  background: transparent;
+  transition: background 0.3s ease;
+}
+
+.cine #cine-overlay {
+  background: rgba(0, 0, 0, 0.9);
+}
+
+#video {
+  position: relative;
+  z-index: 1;
+  border-color: var(--br);
+  transition: z-index 0s linear 0.3s;
+}
+
+.cine #video {
+  z-index: 9999;
+  border-color: transparent !important;
+  transition: z-index 0s linear 0s;
+}
+
+#share svg, #cine svg, #descargar svg {
+  width: 21px;
+  height: 21px;
+  transform: translateX(-.6px);
+  color: var(--t2);
+}
+#descargar[hidden] {
+  display: none;
+}
+#cargando-servidores {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(255, 255, 255, 0.15);
+  border-top-color: var(--btn);
+  border-radius: 50%;
+  box-sizing: border-box;
+  animation: spinner 0.8s linear infinite;
+}
+
+@keyframes spinner {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+.reproductor-container {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  position: relative;
+  min-height: 0;
+  max-height: 100%;
+}
+
+.reproductor-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 15px;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--btn) 50%, transparent),
+    color-mix(in srgb, var(--t1) 8%, transparent));
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.3;
+}
+
+.reproductor-container::after {
+  content: "";
+  position: absolute;
+  inset: -7%;
+  background:
+    radial-gradient(ellipse 90% 130% at 15% -10%, color-mix(in srgb, var(--btn) 40%, transparent), transparent 60%),
+    radial-gradient(ellipse 80% 110% at 90% 110%, color-mix(in srgb, var(--btn2) 38%, transparent), transparent 55%),
+    linear-gradient(135deg, color-mix(in srgb, var(--t2) 14%, transparent), transparent 55%);
+  filter: blur(22px);
+  opacity: .5;
+  z-index: -1;
+  pointer-events: none;
+  animation: brillo-reproductor 14s ease-in-out infinite alternate;
+}
+
+@keyframes brillo-reproductor {
+  0% {
+    opacity: .38;
+    transform: translate3d(-7%, 0, 0) scale(1);
+  }
+  100% {
+    opacity: .58;
+    transform: translate3d(7%, 0, 0) scale(1.05);
+  }
+}
+#reproductor-container-carga {
+position: absolute;
+inset: 0;
+border-radius: 14px;
+overflow: hidden;
+}
+#reproductor-container-carga::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 150%;
+  z-index: 1;
+  height: 100%;
+  background: linear-gradient(
+    45deg,
+    transparent 30%,
+    rgba(var(--bgt), .1) 50%,
+    transparent 70%
+  );
+  animation: shimmer 2.5s infinite;
+}
+@keyframes shimmer {
+  from { opacity: .5; transform: translateX(0); }
+  to { opacity: 1; transform: translateX(150%); }
+}
+/* Los servidores son pills individuales (como los switch-btn), ya no una
+   barra segmentada: cada botón flota con su propio fondo redondeado. */
+#controles {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  /* gap: 8px; */
+  flex-wrap: nowrap;
+  /* margin-bottom: 8px; */
+  border-top-left-radius: 14px;
+border-top-right-radius: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;      /* Firefox */
+  -ms-overflow-style: none;   /* IE/Edge viejo */
+}
+#controles:empty {
+  display: none;
+}
+#controles::-webkit-scrollbar {
+  display: none;              /* Chrome/Safari */
+}
+#controles button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 100px;
+  height: 44px;
+  padding: 0 14px;
+  border: none;
+  border-right: 1px solid var(--b);
+  /* border-radius: 14px; */
+  background: var(--p);
+  color: var(--t1);
+  font-family: 'Zen Kaku Gothic New', sans-serif;
+  /* font-weight: 600; */
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: min-width .3s ease, background-color .3s, color .3s,
+    filter .3s, transform .3s, opacity .3s;
+}
+
+#controles button:last-child {
+  border-right: none
+}
+
+#controles button .server-name {
+  padding-top: 1.5px;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#controles button.prefer {
+  opacity: 1;
+}
+
+/* Etiquetas de calidad/anuncio dentro de cada botón de servidor */
+#controles .server-badge {
+  position: absolute;
+  top: 2px;
+  right: 0px;
+  flex-shrink: 0;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  line-height: 1;
+  padding: 0px 6px;
+  padding-top: 2px;
+  border-radius: 99px;
+  border: 1px solid transparent;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+#controles.cargado.cargado-otros .server-badge {
+  opacity: 1;
+}
+#controles .server-badge.hd {
+  width: 10px;
+  height: 10px;
+  right: 6px;
+  top: 6px;
+  padding: 0;
+  border-radius: 0;
+  color: #7dd3fc;
+  background-color: #7dd3fc;
+  -webkit-mask: url('../icons/king.svg') no-repeat center / contain;
+  mask: url('../icons/king.svg') no-repeat center / contain;
+}
+#controles .server-badge.fast {
+  color: #a7f3d0;
+}
+#controles .server-badge.ads {
+  color: #fca5a5;
+}
+#controles .server-badge.ad {
+  color: #facc15;
+}
+
+/* Tooltip de los badges de servidor (hover / touch) */
+.server-tip {
+  position: fixed;
+  z-index: 1000;
+  max-width: 220px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--br);
+  color: var(--t1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, calc(-100% - 6px));
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.server-tip.show {
+  opacity: 1;
+  transform: translate(-50%, calc(-100% - 6px));
+}
+.server-tip.below {
+  transform: translate(-50%, 6px);
+}
+.server-tip.below.show {
+  transform: translate(-50%, 0);
+}
+
+/* Misma animación de antes: el servidor activo arranca ocupando el 100%
+   del ancho y se encoge a su parte cuando llega .cargado-otros. */
+#controles button.servidor-activo {
+  min-width: 100%;
+  border-bottom: 2px solid var(--btn);
+  color: var(--t1);
+  background: var(--br);
+}
+
+#controles.cargado-otros button.servidor-activo {
+  min-width: 100px;
+}
+
+@media (hover: hover) {
+  #controles button:hover {
+    filter: brightness(1.25);
+  }
+}
+#video {
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  max-height: 70vh;
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+
+/* 1. Quitar el scrollbar-gutter del HTML */
+html.video-pantalla-completa {
+  scrollbar-gutter: unset !important; /* o 'auto' si unset te da problemas visuales */
+}
+
+/* 2. Quitar el borde y redondear esquinas del contenedor #video */
+html.video-pantalla-completa #video,
+#video:fullscreen,
+#video:-webkit-full-screen {
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  /* Garantizar que llene la pantalla sin márgenes residuales */
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.video-fs-simulado #video {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: #000;
+}
+iframe {
+  width: 100%;
+  height: 100%;
+}
+
+.reproductor-container.censure #video {
+  filter: blur(13px);
+}
+.reproductor-container.censure #fullscreen {
+  opacity: 1;
+}
+
+#fullscreen {
+  opacity: 0;
+  position: absolute;
+  top: calc(50% + 23px);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  pointer-events: none;
+  background-color: #ffffff8f;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  width: 115px;
+  height: 115px;
+}
+#fullscreen img {
+  width: 50px;
+  padding-left: 7px;
+  filter: invert(20%);
+}
+/* Mostrar mensaje en hover o active */
+.reproductor-container.censure:hover::after,
+.reproductor-container.censure:active::after {
+  content: "Haz doble clic para pantalla completa";
+  position: absolute;
+  top: 80%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  background: var(--p);
+  color: var(--t1);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 5 ;
+  animation: none;
+  filter: none;
+  opacity: 1;
+}
+
+.botones-reproductor,
+#botones-reproductor1,
+#controles-switch {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+}
+.botones-reproductor {
+  flex: unset
+}
+#botones-reproductor1, #controles-switch {
+  flex-wrap: nowrap;
+}
+@media (max-width: 527px) {
+  #controles-switch {
+    flex-wrap: wrap;
+  }
+}
+
+/* Base común de los controles del reproductor: todos son pills iguales;
+   los switches solo agregan la pista visual a la derecha. */
+#botones-reproductor1 > button,
+#botones-reproductor1 > a,
+.switch-btn {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 50px;
+  max-height: 50px;
+  padding: 15px;
+  border: none;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--p) 50%, var(--br) 50%);
+  /* border: 1px solid var(--br); */
+  color: var(--t1);
+  font-family: 'Zen Kaku Gothic New', sans-serif;
+  font-weight: 600;
+  font-size: .8rem;
+  cursor: pointer;
+  transition: transform .3s, filter .3s, opacity .3s ease,
+    min-width .3s ease, max-width .3s ease, padding .3s ease,
+    background-color .3s;
+}
+#botones-reproductor1 > button span,
+#botones-reproductor1 > a span {
+  padding-top: 1.5px;
+}
+
+.btn-anterior, .btn-siguiente {
+  width: auto;
+  min-width: 97px;
+  flex-shrink: 0;
+}
+.btn-anterior svg, .btn-siguiente svg {
+  width: 24px;
+  height: 24px;
+}
+
+.btn-anterior {
+  border-radius: 99px;
+}
+
+.btn-siguiente {
+  flex-direction: row-reverse;
+  background: var(--btn);
+  border-radius: 99px;
+}
+.desactivado {
+  background: var(--br);
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+}
+
+.switch-btn .switch {
+  width: 36px;
+  height: 20px;
+  border-radius: 99px;
+  background: var(--p);
+  border: 1px solid var(--br);
+  position: relative;
+  flex-shrink: 0;
+  transition: background .3s, border-color .3s;
+}
+.switch-btn .switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--t1);
+  opacity: .45;
+  transition: transform .3s, background .3s, opacity .3s;
+}
+.switch-btn:focus-visible {
+  outline: 2px solid #22c55e;
+  outline-offset: 2px;
+}
+.switch-btn.activo .switch {
+  background: #22c55e;
+  border-color: #22c55e;
+}
+.switch-btn.activo .switch-thumb {
+  transform: translateX(16px);
+  background: var(--br);
+  opacity: 1;
+}
+/* Colores propios por control, como tenían antes del rediseño */
+#btn-cambio-servers.activo {
+  color: #7dd3fc;
+  background-color: rgba(125, 211, 252, 0.2);
+}
+#btn-cambio-servers.activo .switch {
+  background: #7dd3fc;
+  border-color: #7dd3fc;
+}
+#btn-modo-maraton.activo {
+  color: #fda4af;
+  background-color: rgba(251, 113, 133, 0.2);
+}
+#btn-modo-maraton.activo .switch {
+  background: #fda4af;
+  border-color: #fda4af;
+}
+#btn-bloquear-anuncios.activo {
+  color: #a7f3d0;
+  background-color: rgba(167, 243, 208, 0.2);
+}
+#btn-bloquear-anuncios.activo .switch {
+  background: #a7f3d0;
+  border-color: #a7f3d0;
+}
+.switch-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+/* Un switch deshabilitado nunca se ve activo, aunque quede la clase .activo.
+   Va bajo #controles-switch para ganar en especificidad a las reglas por id. */
+#controles-switch .switch-btn:disabled .switch {
+  background: var(--p);
+  border-color: var(--br);
+}
+#controles-switch .switch-btn:disabled .switch-thumb {
+  transform: none;
+  background: var(--t1);
+  opacity: .45;
+}
+
+.btn-selector-episodio {
+  flex: 2;
+}
+.btn-selector-episodio.open {
+  background-color: var(--br);
+}
+@media (hover: hover) {
+  .botones-reproductor button:hover:not(.desactivado):not(:disabled),
+  .botones-reproductor a:hover:not(.desactivado):not(:disabled) {
+    filter: brightness(1.3) !important;
+  }
+}
+
+.btn-selector-episodio svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.3s ease;
+}
+.btn-selector-episodio.open svg {
+  transform: rotate(180deg);
+}
+.dropdown-capitulos {
+  position: absolute !important;
+  bottom: calc(100% + 30px);
+  left: 15px;
+  background-color: var(--p);
+  border: 1px solid var(--br);
+  border-radius: 14px;
+  max-height: 350px;
+  width: 485px;
+  overflow-y: auto;
+  z-index: 2;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  padding: 10px;
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+  transition: opacity 0.3s ease, bottom 0.3s ease, transform 0.3s ease;
+}
+.dropdown-capitulos.oculto {
+    bottom: calc(100% + 15px);
+  opacity: 0;
+  pointer-events: none;
+}
+.dropdown-titulo {
+  display: flex;
+  justify-content: space-between;
+
+  font-weight: 600;
+  color: var(--t1);
+  padding-bottom: 10px;
+  margin-top: 3px;
+  text-align: start;
+  padding-top: 0;
+  font-family: 'Oxanium', sans-serif;
+}
+.dropdown-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+  gap: 8px;
+}
+.dropdown-capitulos button {
+  width: 100%;
+  height: fit-content;
+  padding: 8px 5px;
+  border: 1px solid var(--br);
+  border-radius: 14px;
+  color: var(--t1);
+  text-align: center;
+  transition: all 0.2s;
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-family: 'JetBrains Mono', monospace;
+}
+.dropdown-capitulos button:hover {
+  background-color: var(--br);
+  transform: scale(1.05);
+}
+
+.dropdown-capitulos button.visto {
+  background-color: var(--br);
+  opacity: 0.7;
+  position: relative;
+}
+.dropdown-capitulos button.activo {
+  background-color: var(--btn);
+  border-color: var(--btn);
+  opacity: 1;
+}
+
+.dropdown-capitulos button.visto:after {
+  content: "";
+  position: absolute;
+right: 4px;
+top: 2px;
+width: 13px;
+height: 13px;
+background-color: var(--btn);
+-webkit-mask: url('/icons/check-svgrepo-com.svg') no-repeat center / contain;
+mask: url('/icons/check-svgrepo-com.svg') no-repeat center / contain;
+}
+.dropdown-capitulos button.visto.activo:after {
+  background-color: var(--t1);
+}
+.dropdown-capitulos button.visto.activo {
+  border-color: var(--btn);
+  color: var(--t1);
+}
+
+@media (max-width: 400px) {
+  #botones-reproductor1 span, #botones-reproductor1 svg {
+    display: none;
+  }
+
+#btn-anterior-episodio::before, 
+#btn-selector-episodio::before, 
+#btn-siguiente-episodio::before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  background-color: var(--t1); 
+  
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+#btn-anterior-episodio::before {
+  -webkit-mask-image: url('/icons/prev.svg');
+  mask-image: url('/icons/prev.svg');
+}
+
+#btn-selector-episodio::before {
+  -webkit-mask-image: url('/icons/list.svg');
+  mask-image: url('/icons/list.svg');
+}
+
+#btn-siguiente-episodio::before {
+  -webkit-mask-image: url('/icons/next1.svg');
+  mask-image: url('/icons/next1.svg');
+}
+}
+#btn-bloquear-anuncios::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+
+  /* El color del icono (Usa currentColor para heredar el color del texto del botón) */
+  background-color: currentColor; 
+
+  /* Soporte WebKit (Safari / Chrome iOS) */
+  -webkit-mask-image: url('/icons/shield-halved-solid.svg');
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+
+  /* Estándar W3C */
+  mask-image: url('/icons/shield-halved-solid.svg');
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+#btn-modo-maraton::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  margin-right: 8px;
+
+  background-color: currentColor;
+  -webkit-mask-image: url('/icons/next.svg');
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+
+  mask-image: url('/icons/next.svg');
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+/* Botón Cambio de Servidores (Tono Azul Celeste Pastel) */
+
+#btn-cambio-servers::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  margin-right: 8px; /* Espaciado entre icono y texto */
+
+  /* El color se hereda automáticamente del estado del botón */
+  background-color: currentColor; 
+
+  /* Soporte WebKit (Safari / Chrome en iOS) */
+  -webkit-mask-image: url('/icons/language.svg');
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+
+  /* Estándar W3C */
+  mask-image: url('/icons/language.svg');
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+@media screen and (max-width:1100px) {
+  main {
+    flex-direction: column;
+    margin-inline: 1rem;
+    width: calc(100% - 2rem);
+  }
+  main > section:nth-child(1) {
+    flex: 1;
+    height: unset;
+    width: 100%;
+  }
+
+  main >section:nth-child(2) {
+    height: unset;
+    margin-top: unset;
+    max-width: none;
+    width: 100%;
+    gap: 20px;
+  }
+
+  #noticias_container {
+    padding-right: unset;
+    width: 100%;
+    flex-direction: row;
+    overflow: hidden;
+    overflow-x: auto;
+    height: fit-content;
+  }
+}
+@media screen and (max-width:600px){
+   main {
+    margin-top: calc(80px + 1rem);
+   }
+
+
+
+  .botones-reproductor,  .botones-reproductor > div{
+    gap: 8px;
+  }
+
+  .dropdown-capitulos {
+    width: 253px;
+    max-width: calc(100vw - 2rem);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+#menu-toggle {
+  display: block;
+}
+
+.sin-resultados {
+  margin: unset !important;
+  margin-inline: 1rem !important;
+  margin-top: calc(80px + 2rem) !important;
+}
+.recomendaciones-ia-busqueda {
+  margin: 1rem;
+  margin-bottom: 1.5rem;
+} 
+@media (max-width: 387px) {
+  .botones-reproductor span {
+    font-size: clamp(0.7rem, 2vw, 0.8rem); 
+  }
+  .btn-selector-episodio {
+    min-width: unset !important;
+  }
+}
+/* #prueba10 {
+  background-color: red;
+  height: 100vh;
+  width: 10px;
+  top: 0;
+  left: 0;
+  border-radius: 99px;
+} */
+
+footer {
+  background: var(--b);
+}
