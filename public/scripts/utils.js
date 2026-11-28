@@ -180,7 +180,7 @@ export function crearAnimeCard(anime, opciones = {}) {
 
     // Los animes "Próximamente" aún no tienen página: la tarjeta no es un enlace.
     if (anime.estado !== 'estrenar') {
-        card.href = episodioUrl ? `/ver?id=${id}&episode=${episodioUrl}` : `/anime?id=${id}`;
+        card.href = episodioUrl ? `/ver?id=${id}&episode=${episodioUrl}` : `/${id}`;
         // /anime y /ver hacen recarga completa: sus scripts leen ?id= al
         // evaluar el módulo y no pueden re-inicializarse en un view transition.
         card.setAttribute('data-astro-reload', '');

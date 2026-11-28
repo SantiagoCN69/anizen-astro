@@ -1,0 +1,62 @@
+---
+import Page from '../layouts/Page.astro';
+import AnimeDetail from '../components/AnimeDetail.astro';
+import { getEnv } from '../lib/api';
+
+// Ruta limpia /nombre-del-anime: SSR con metadatos reales para SEO.
+const slug = Astro.params.slug ?? '';
+const site = 'https://ani.zenlite.workers.dev';
+
+let anime: any = null;
+try {
+  const base = getEnv(Astro, 'BACKEND_API_URL');
+  if (base) {
+    const res = await fetch(`${base}/api/anime?id=${encodeURIComponent(slug)}`, {
+      signal: AbortSignal.timeout(8000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.id) anime = data;
+    }
+  }
+} catch {
+  anime = null;
+}
+
+const title = anime?.title ? `${anime.title} - AniZen` : 'Anime - AniZen';
+const synopsis = (anime?.synopsis || 'Ficha del anime: sinopsis, capítulos, relacionados y recomendaciones.')
+  .replace(/\s+/g, ' ').trim().slice(0, 300);
+const image = anime?.banner || anime?.cover || `${site}/icons/icon3.png`;
+const canonical = `${site}/${slug}`;
+
+const jsonLd = anime ? {
+  '@context': 'https://schema.org',
+  '@type': 'TVSeries',
+  name: anime.title,
+  description: synopsis,
+  image,
+  genre: anime.genres,
+  datePublished: anime.startDate,
+  numberOfEpisodes: anime.episodes?.length,
+  aggregateRating: anime.score ? {
+    '@type': 'AggregateRating',
+    ratingValue: anime.score,
+    bestRating: 10,
+    ratingCount: 1,
+  } : undefined,
+} : undefined;
+---
+
+<Page
+  title={title}
+  description={synopsis}
+  canonical={canonical}
+  ogType="video.tv_show"
+  image={image}
+  jsonLd={jsonLd}
+  styles={['/styles/style_anime.css']}
+  script="/scripts/anime.js"
+  indexCss={false}
+>
+<AnimeDetail />
+</Page>

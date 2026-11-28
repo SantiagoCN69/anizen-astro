@@ -12,7 +12,9 @@ const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-let id = new URLSearchParams(location.search).get("id");
+// /anime?id=slug (legacy) o /slug (ruta limpia SSR de Astro)
+let id = new URLSearchParams(location.search).get("id")
+  ?? (location.pathname.match(/^\/([^/]+)\/?$/)?.[1] && location.pathname !== '/anime' ? location.pathname.split('/').filter(Boolean).pop() : null);
 let animeActual = null; // Guardar referencia al anime actual para invertir orden
 let ordenInvertido = false; // Estado del orden de capítulos
 let overlayCompletadosActivo = false; // Evitar overlay duplicado al invertir
@@ -161,7 +163,7 @@ const actualizarMetadatosSEO = anime => {
   const tituloFormateado = formatTitleFromSlug(anime.titulo);
   const descripcionBase = anime.descripcion || `Mira ${tituloFormateado} online gratis en HD, sin anuncios ni registro, en AniZen.`;
   const descripcion = descripcionBase.length > 160 ? `${descripcionBase.slice(0, 157)}...` : descripcionBase;
-  const urlCanonica = `${SITE_URL}/anime?id=${encodeURIComponent(anime.titulo || id || '')}`;
+  const urlCanonica = `${SITE_URL}/${encodeURIComponent(id || '')}`;
   const { cdnUrl, fallbackUrl } = getPortadaUrl(anime);
   const imagen = cdnUrl || fallbackUrl || `${SITE_URL}/icons/ogimagen.png`;
   const numEpisodios = Array.isArray(anime.episodios) ? anime.episodios.length : 0;
@@ -310,7 +312,7 @@ function renderRelacionados(anime) {
             <span class="timeline-year">${item.yearStr}</span>
             ${lineaHtml}
           </div>
-          <a href="/anime?id=${item.slug}" data-astro-reload class="timeline-card-link" id="anime-${item.id}">
+          <a href="/${item.slug}" data-astro-reload class="timeline-card-link" id="anime-${item.id}">
             <div class="timeline-card-horizontal">
               <img src="${item.coverImage}" alt="${item.title}" class="timeline-cover" onerror="this.src='img/loading.png'" style="view-transition-name: cover-${item.slug}">
               <div class="timeline-info">

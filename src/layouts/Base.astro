@@ -6,6 +6,8 @@ interface Props {
   description?: string;
   canonical?: string;
   ogType?: string;
+  /** Imagen OG/Twitter específica de la página (por defecto la marca). */
+  image?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Hojas de estilo extra de la página (se cargan tras style.css). */
   styles?: string[];
@@ -17,11 +19,12 @@ const {
   description = 'Disfruta de anime online gratis en HD sin anuncios. Miles de series y películas en español. Streaming de alta velocidad, seguro y sin publicidad invasiva.',
   canonical = `${SITE}/`,
   ogType = 'website',
+  image,
   jsonLd,
   styles = [],
 } = Astro.props;
 
-const ogImage = `${SITE}/icons/ogimagen.png`;
+const ogImage = image || `${SITE}/icons/ogimagen.png`;
 ---
 <!DOCTYPE html>
 <html lang="es">

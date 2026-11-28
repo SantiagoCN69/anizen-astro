@@ -283,7 +283,7 @@ function renderizarBusquedasRecientes() {
     const item = document.createElement('div');
     item.className = 'busqueda-item';
     item.innerHTML = `
-      <a href="/anime?id=${anime.id}" data-astro-reload class="busqueda-link">
+      <a href="/${anime.id}" data-astro-reload class="busqueda-link">
         <img src="${anime.cover}" alt="${anime.title}">
         <div class="busqueda-info">
           <span class="busqueda-titulo">${anime.title}</span>
@@ -625,7 +625,7 @@ function agregarBotonBuscarIA(container, searchTerm, posicion) {
 
 // === REDIRECCIÓN ===
 function ver(id) {
-  location.href = `/anime?id=${id}`;
+  location.href = `/`;
 }
 
 // === BÚSQUEDA ===

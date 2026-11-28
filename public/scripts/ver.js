@@ -615,7 +615,7 @@ function ejecutarEnSegundoPlano(promesa, contexto) {
 }
 const btnVolverAnime = document.getElementById("btn-volver-anime");
 if (btnVolverAnime && animeId) {
-  btnVolverAnime.href = `/anime?id=${encodeURIComponent(animeId)}`; btnVolverAnime.setAttribute("data-astro-reload", "");
+  btnVolverAnime.href = `/${encodeURIComponent(animeId)}`; btnVolverAnime.setAttribute("data-astro-reload", "");
 }
 
 // Leer preferencia de servidores de localStorage
