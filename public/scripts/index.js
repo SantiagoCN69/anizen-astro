@@ -434,7 +434,29 @@ window.handlesearchChange = function () {
   }
 }
 
+// Ruta real -> data-target del menú (las páginas ya no usan ?Seccion).
+const RUTA_A_TARGET = {
+  '/': 'Ultimos-Episodios',
+  '/directorio': 'DirectorioAV1',
+  '/directorio-jk': 'DirectorioJK',
+  '/lista': 'Lista',
+  '/recomendaciones': 'Recomendaciones',
+  '/populares': 'Populares',
+  '/horarios': 'Horarios',
+  '/preferencias': 'Preferencias',
+  '/contacto': 'Contacto',
+};
+
 document.addEventListener('astro:page-load', () => {
+  // Marcar el item activo del sidebar/navbar según la ruta y posicionar el
+  // indicador deslizante (antes lo hacía mostrarSeccionDesdesearch, solo home).
+  const target = RUTA_A_TARGET[location.pathname];
+  document.querySelectorAll('.menu-item').forEach(item =>
+    item.classList.toggle('active-menu-item', item.dataset.target === target)
+  );
+  actualizarIndicadorActivo();
+  actualizarIndicadorNav();
+
   Promise.all([
     cargarUltimosCapsVistos(),
   ])
