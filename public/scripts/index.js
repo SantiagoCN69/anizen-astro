@@ -771,6 +771,7 @@ async function cargarUltimosCapsVistos() {
 // UTILS DE FLIP OPTIMIZADO
 // ----------------------------------------------------
 function renderFlipOptimizado(container, renderCallback) {
+  if (!container) return;
   if (document.body.classList.contains('animaciones-off')) {
     renderCallback();
     return;
@@ -1192,6 +1193,7 @@ function initHeroSliderControls(container, len) {
 
 async function cargarUltimosCapitulos() {
     const container = document.getElementById('ultimos-episodios');
+    if (!container) return;
     const cacheKey = 'ultimosEpisodiosGeneralesCache';
     const docId = 'ultimosCapitulos'; 
   

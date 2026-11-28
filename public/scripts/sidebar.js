@@ -206,10 +206,10 @@ function crearElementoSiguienteCapitulo({ portada, titulo, siguienteCapitulo, id
 async function cargarUltimosCapsVistos() {
   const container = document.getElementById('ultimos-caps-viendo');
   if (!container) return;
+  const cvSidebar = document.getElementById('continuar-viendo-sidebar');
 
   const renderizar = (datos) => {
     container.innerHTML = '';
-    const cvSidebar = document.getElementById('continuar-viendo-sidebar');
     if (!datos?.length) {
       if (cvSidebar) cvSidebar.classList.add('hidden');
       return;
