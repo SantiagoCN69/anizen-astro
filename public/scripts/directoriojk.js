@@ -27,10 +27,6 @@ const filtroMenus = [
 
 const filtroKeys = filtroMenus.map(([_, __, key]) => key);
 
-$('btn-fuente-directorio-JK')?.addEventListener('click', () => {
-   location.href = '/directorio';
-});
-
 const actualizarBoton = (idBtn, texto) => {
   const span = $(idBtn)?.querySelector("span");
   if (span) span.textContent = texto;
@@ -117,11 +113,17 @@ const toggleMenu = (btnId, menuId) => {
   if (!btn || !menu) return;
 
   btn.addEventListener("click", () => menu.classList.toggle("active"));
-  document.addEventListener("click", e => {
-    if (!menu.contains(e.target) && !btn.contains(e.target)) {
-      menu.classList.remove("active");
-    }
-  });
+  // El <body> se reemplaza en cada view transition: deduplicar el listener
+  // global de "clic fuera" por elemento de menú.
+  window.__dirJkDocMenus ??= new WeakSet();
+  if (!window.__dirJkDocMenus.has(menu)) {
+    window.__dirJkDocMenus.add(menu);
+    document.addEventListener("click", e => {
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.remove("active");
+      }
+    });
+  }
 };
 
 const bindOpciones = (menuId, filtroKey, btnId) => {
@@ -353,17 +355,26 @@ const setLayout = type => {
 
 };
 
-['layout1', 'layout2', 'layout3'].forEach(id => {
-  const btn = $(id);
-  if (btn) btn.onclick = () => setLayout(id);
-});
+// Init por página: el módulo no se re-evalúa en view transitions, así que los
+// bindings y la carga inicial corren en cada astro:page-load del directorio.
+document.addEventListener('astro:page-load', () => {
+  if (!document.getElementById('main-directorioJK')) return;
 
-const savedLayout = localStorage.getItem('layout-activo') || 'layout1';
-setLayout(savedLayout);
+  document.getElementById('btn-fuente-directorio-JK')?.addEventListener('click', () => {
+    location.href = '/directorio';
+  });
 
-// Inicializamos todo inmediatamente en lugar de esperar al DOMContentLoaded
-initFiltros();
+  ['layout1', 'layout2', 'layout3'].forEach(id => {
+    const btn = $(id);
+    if (btn) btn.onclick = () => setLayout(id);
+  });
 
-document.querySelector('#btnfiltrosjk').addEventListener('click', function() {
-    document.querySelector('#filtrosjk').classList.toggle('mobile-active');
+  const savedLayout = localStorage.getItem('layout-activo') || 'layout1';
+  setLayout(savedLayout);
+
+  initFiltros();
+
+  document.querySelector('#btnfiltrosjk')?.addEventListener('click', function() {
+      document.querySelector('#filtrosjk')?.classList.toggle('mobile-active');
+  });
 });

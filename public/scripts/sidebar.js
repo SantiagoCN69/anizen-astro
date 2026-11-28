@@ -17,6 +17,11 @@ const SIDEBAR_CONFIG = {
  * @param {string} sidebarSelector - Selector CSS para el sidebar (ej. '.sidebar')
  * @param {string} toggleId - ID del botón del menú (sin el '#')
  */
+// Con <ClientRouter /> el body se reemplaza en cada navegación: los listeners
+// globales (window/document) se ligan una sola vez y re-resuelven los
+// elementos; los listeners de sidebar/menuToggle se ligan por página.
+let sidebarGlobalsBound = false;
+
 function inicializarSidebar(sidebarSelector = '.sidebar', toggleId = 'menu-toggle') {
   const sidebar = document.querySelector(sidebarSelector);
   const menuToggle = document.getElementById(toggleId);
@@ -50,9 +55,15 @@ function inicializarSidebar(sidebarSelector = '.sidebar', toggleId = 'menu-toggl
     'anime-grid-sugerencias', 'generos', 'pildora-temporal'
   ]);
 
-  // Manejadores de eventos internos
+  // Manejadores de eventos internos (re-resuelven elementos por si el DOM cambió)
+  const sidebarActual = () => document.querySelector(sidebarSelector);
+  const toggleActual = () => document.getElementById(toggleId);
+
   const handleMouseMove = (event) => {
-    if (window.innerWidth <= SIDEBAR_CONFIG.MIN_WIDTH || sidebar.classList.contains('active')) {
+    const sb = sidebarActual();
+    const tg = toggleActual();
+    if (!sb || !tg) return;
+    if (window.innerWidth <= SIDEBAR_CONFIG.MIN_WIDTH || sb.classList.contains('active')) {
       clearHoverTimer();
       return;
     }
@@ -63,8 +74,8 @@ function inicializarSidebar(sidebarSelector = '.sidebar', toggleId = 'menu-toggl
         if (event.clientX < SIDEBAR_CONFIG.THRESHOLD) {
           if (!hoverTimer) {
             hoverTimer = setTimeout(() => {
-              sidebar.classList.add('active');
-              menuToggle.classList.add('active');
+              sb.classList.add('active');
+              tg.classList.add('active');
               hoverTimer = null;
             }, SIDEBAR_CONFIG.HOVER_DELAY);
           }
@@ -77,25 +88,69 @@ function inicializarSidebar(sidebarSelector = '.sidebar', toggleId = 'menu-toggl
   };
 
   const handleSwipeGesture = () => {
+    const sb = sidebarActual();
+    const tg = toggleActual();
+    if (!sb || !tg) return;
     const swipeDistanceX = touchEndX - touchStartX;
     const swipeDistanceY = Math.abs(touchEndY - touchStartY);
     const isSwipeRight = swipeDistanceX > SIDEBAR_CONFIG.SWIPE_THRESHOLD;
     const isSwipeLeft = swipeDistanceX < -SIDEBAR_CONFIG.SWIPE_THRESHOLD;
     const isValidVertical = swipeDistanceY < SIDEBAR_CONFIG.VERTICAL_THRESHOLD;
 
-    if (isSwipeRight && !sidebar.classList.contains('active') && isValidVertical && !touchStartedOnRestrictedArea) {
-      sidebar.classList.add('active');
-      menuToggle.classList.add('active');
-    } else if (isSwipeLeft && sidebar.classList.contains('active') && isValidVertical) {
-      sidebar.classList.remove('active');
-      menuToggle.classList.remove('active');
+    if (isSwipeRight && !sb.classList.contains('active') && isValidVertical && !touchStartedOnRestrictedArea) {
+      sb.classList.add('active');
+      tg.classList.add('active');
+    } else if (isSwipeLeft && sb.classList.contains('active') && isValidVertical) {
+      sb.classList.remove('active');
+      tg.classList.remove('active');
     }
   };
 
-  // Asignación de Listeners
-  window.addEventListener('mousemove', handleMouseMove);
-  document.addEventListener('mouseleave', clearHoverTimer);
-  
+  // Listeners globales: una sola vez por sesión (los elementos se re-resuelven).
+  if (!sidebarGlobalsBound) {
+    sidebarGlobalsBound = true;
+    window.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseleave', clearHoverTimer);
+
+    document.addEventListener('click', (event) => {
+      const sb = sidebarActual();
+      const tg = toggleActual();
+      if (!sb || !tg) return;
+      const isClickInsideSidebar = sb.contains(event.target);
+      const isClickOnMenuToggle = tg.contains(event.target);
+
+      if (!isClickInsideSidebar && !isClickOnMenuToggle && sb.classList.contains('active')) {
+        sb.classList.remove('active');
+        tg.classList.remove('active');
+      }
+    });
+
+    document.addEventListener('touchstart', (event) => {
+      touchStartX = event.changedTouches[0].screenX;
+      touchStartY = event.changedTouches[0].screenY;
+
+      let currentElement = event.target;
+      touchStartedOnRestrictedArea = false;
+
+      // Subir por el árbol DOM para verificar si el toque inició en un área restringida
+      while (currentElement && currentElement !== document) {
+        if (currentElement.id && idsRestringidos.has(currentElement.id)) {
+          touchStartedOnRestrictedArea = true;
+          break;
+        }
+        currentElement = currentElement.parentNode;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchend', (event) => {
+      touchEndX = event.changedTouches[0].screenX;
+      touchEndY = event.changedTouches[0].screenY;
+      handleSwipeGesture();
+      touchStartedOnRestrictedArea = false;
+    }, { passive: true });
+  }
+
+  // Listeners de elemento: se ligan en cada página (el DOM es nuevo).
   sidebar.addEventListener('mouseleave', () => {
     sidebar.classList.remove('active');
     menuToggle.classList.remove('active');
@@ -105,40 +160,6 @@ function inicializarSidebar(sidebarSelector = '.sidebar', toggleId = 'menu-toggl
     sidebar.classList.toggle('active');
     menuToggle.classList.toggle('active');
   });
-
-  document.addEventListener('click', (event) => {
-    const isClickInsideSidebar = sidebar.contains(event.target);
-    const isClickOnMenuToggle = menuToggle.contains(event.target);
-
-    if (!isClickInsideSidebar && !isClickOnMenuToggle && sidebar.classList.contains('active')) {
-      sidebar.classList.remove('active');
-      menuToggle.classList.remove('active');
-    }
-  });
-
-  document.addEventListener('touchstart', (event) => {
-    touchStartX = event.changedTouches[0].screenX;
-    touchStartY = event.changedTouches[0].screenY;
-    
-    let currentElement = event.target;
-    touchStartedOnRestrictedArea = false;
-    
-    // Subir por el árbol DOM para verificar si el toque inició en un área restringida
-    while (currentElement && currentElement !== document) {
-      if (currentElement.id && idsRestringidos.has(currentElement.id)) {
-        touchStartedOnRestrictedArea = true;
-        break;
-      }
-      currentElement = currentElement.parentNode;
-    }
-  }, { passive: true });
-
-  document.addEventListener('touchend', (event) => {
-    touchEndX = event.changedTouches[0].screenX;
-    touchEndY = event.changedTouches[0].screenY;
-    handleSwipeGesture();
-    touchStartedOnRestrictedArea = false;
-  }, { passive: true });
 }
 
 // ============================================================================
@@ -151,7 +172,7 @@ function inicializarSidebar(sidebarSelector = '.sidebar', toggleId = 'menu-toggl
 function crearElementoSiguienteCapitulo({ portada, titulo, siguienteCapitulo, id, totalCapitulos }) {
   const btn = document.createElement('a');
   btn.className = 'btn-siguiente-episodio';
-  btn.href = `/ver?id=${id}&episode=${siguienteCapitulo}`;
+  btn.href = `/ver?id=${id}&episode=${siguienteCapitulo}`; btn.setAttribute("data-astro-reload", "");
 
   const img = document.createElement('img');
   img.src = portada;
@@ -188,10 +209,12 @@ async function cargarUltimosCapsVistos() {
 
   const renderizar = (datos) => {
     container.innerHTML = '';
+    const cvSidebar = document.getElementById('continuar-viendo-sidebar');
     if (!datos?.length) {
-      container.innerHTML = '<p>No tienes capítulos siguientes disponibles.</p>';
+      if (cvSidebar) cvSidebar.classList.add('hidden');
       return;
     }
+    if (cvSidebar) cvSidebar.classList.remove('hidden');
     const fragment = document.createDocumentFragment();
     datos.forEach(data => {
       const elemento = crearElementoSiguienteCapitulo(data);
@@ -213,6 +236,7 @@ async function cargarUltimosCapsVistos() {
         localStorage.removeItem(cacheKey);
       }
     } else {
+      if (cvSidebar) cvSidebar.classList.add('hidden');
       container.innerHTML = '<p>No hay datos en caché. Actualiza desde la página principal.</p>';
     }
   } catch (e) {
@@ -225,8 +249,16 @@ async function cargarUltimosCapsVistos() {
 // ============================================================================
 // INICIALIZACIÓN
 // ============================================================================
-document.addEventListener('DOMContentLoaded', () => {
-  // Se llama a la función asegurando que mapea con los atributos exactos de tu HTML
-  inicializarSidebar('.sidebar', 'menu-toggle'); 
+// astro:page-load cubre la carga inicial y cada view transition de Astro.
+document.addEventListener('astro:page-load', () => {
+  // Restaurar estado de sidebar colapsada (el <body> se reemplaza en cada swap).
+  document.body.classList.toggle('sidebar-Colapsard', localStorage.getItem('sidebarColapsard') === 'true');
+  // Ocultar "Continuar viendo" si no hay datos para el usuario actual.
+  const userID = localStorage.getItem('userID') || 'null';
+  const cvSidebar = document.getElementById('continuar-viendo-sidebar');
+  if (cvSidebar && !localStorage.getItem(`ultimosCapsVistosCache_${userID}`)) {
+    cvSidebar.classList.add('hidden');
+  }
+  inicializarSidebar('.sidebar', 'menu-toggle');
   cargarUltimosCapsVistos();
 });

@@ -250,8 +250,29 @@ onAuthStateChanged(auth, (user) => {
   cargarTemaDesdeFirestore();
 });
 
-const btnLogin = document.getElementById('btn-login');
-if (btnLogin) {
+// En Astro el <body> se reemplaza en cada view transition: hay que
+// restaurar la UI del botón de login y revincular su click en cada
+// astro:page-load. userCached persiste en el módulo entre navegaciones.
+document.addEventListener('astro:page-load', () => {
+  const btnLogin = document.getElementById('btn-login');
+  if (!btnLogin) return;
+
+  if (userCached) {
+    updateUIForUser(userCached);
+    document.body.classList.remove('no-user');
+  } else {
+    const cachedName = localStorage.getItem('cachedUserDisplayName');
+    const cachedPhoto = localStorage.getItem('cachedUserPhotoURL');
+    if (cachedName && localStorage.getItem('userID')) {
+      document.body.classList.remove('no-user');
+      btnLogin.classList.remove('nouser');
+      btnLogin.innerHTML = `<img src="${cachedPhoto || 'icons/user-solid.svg'}" alt="Foto de perfil"><span>${cachedName.split(' ')[0]}</span>`;
+    } else {
+      document.body.classList.add('no-user');
+      updateUIForUser(null);
+    }
+  }
+
   const handleClickOutside = (event) => {
     const modal = document.querySelector('.logout-modal');
     if (modal && !modal.contains(event.target) && !btnLogin.contains(event.target)) {
@@ -286,6 +307,10 @@ if (btnLogin) {
       document.removeEventListener('click', handleClickOutside);
     }
   });
-}
+
+  // El modal de logout se crea dinámicamente y vive en el <body>: tras un
+  // view transition hay que recrearlo con sus bindings.
+  crearmodal(userCached || false);
+});
 
 export { app, auth, db };

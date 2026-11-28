@@ -19,6 +19,10 @@ const aplicarEstadoAnimaciones = () => {
 
 alEstarListoElBody(aplicarEstadoAnimaciones);
 
+// El <body> se reemplaza en cada view transition de Astro: restaurar la
+// clase animaciones-off en cada página.
+document.addEventListener('astro:page-load', aplicarEstadoAnimaciones);
+
 async function detectarAhorroEnergia() {
     if (!navigator.getBattery) {
         localStorage.setItem('ahorroBateriaActivo', 'false');

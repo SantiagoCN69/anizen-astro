@@ -33,7 +33,13 @@ function fusionarEpisodiosConGuardados(episodiosApi = [], episodiosGuardados = [
     return [...fusionados, ...guardadosPorNumero.values()];
 }
 
-(async () => {
+// Boot por página: se ejecuta en cada astro:page-load (el módulo no se
+// re-evalúa en view transitions). El listener de auth se da de baja antes
+// de registrar el nuevo para no acumular suscripciones.
+let unsubAuthRecomendaciones = null;
+async function bootRecomendaciones() {
+    unsubAuthRecomendaciones?.();
+
     // Cargar caché inicial
     const cache = obtenerCacheAnimes();
     if (cache) {
@@ -53,7 +59,7 @@ function fusionarEpisodiosConGuardados(episodiosApi = [], episodiosGuardados = [
     }
 
     // Manejo de estado de autenticación
-    onAuthStateChanged(auth, (user) => {
+    unsubAuthRecomendaciones = onAuthStateChanged(auth, (user) => {
         const botonGenerar = document.getElementById("generar-nuevas");
         if (user) {
             userid = user.uid;
@@ -81,7 +87,7 @@ function fusionarEpisodiosConGuardados(episodiosApi = [], episodiosGuardados = [
             btnGenerarPersonalizadas.click();
         }
     }, 500);
-})()
+}
 
 // Funciones para manejar el caché de animes
 function guardarCacheAnimes(animes) {
@@ -217,6 +223,12 @@ function iniciarEstadoGenerando({ contenedorId, textoBtnId, contadorId }) {
 }
 
 // Evento Generar Nuevas (Con el input extra añadido)
+// Bindings de UI: corren en cada astro:page-load dentro de la página de
+// recomendaciones (guarda por #generar-nuevas).
+document.addEventListener('astro:page-load', () => {
+  if (!document.getElementById('generar-nuevas')) return;
+  bootRecomendaciones();
+
 const btnGenerarNuevas = document.getElementById("generar-nuevas");
 if (btnGenerarNuevas) {
     btnGenerarNuevas.addEventListener("click", async () => {
@@ -524,4 +536,6 @@ document.querySelectorAll('section.personalizadas, section.favoritos').forEach(s
         const btn = section.querySelector(`.scroll-btn-${dir}`);
         if (btn) btn.onclick = () => scrollFilaUnaTarjeta(grid, dir);
     });
+});
+
 });

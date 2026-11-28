@@ -102,15 +102,31 @@ function renderizarResultados(animes) {
   observerAnimeCards(cards);
 }
 
-cargarPopulares();
+// Cierra modal/filtros al hacer scroll o cambiar de pestaña (una sola vez).
+if (!window.__popularesGlobalBound) {
+  window.__popularesGlobalBound = true;
+  const cerrarModalYFiltros = () => {
+      document.getElementById('modal-populares')?.classList.remove('active');
+      document.querySelectorAll('.btn-filtro').forEach(opcion => opcion.classList.remove('active'));
+  };
+  window.addEventListener('scroll', cerrarModalYFiltros);
+  document.addEventListener('visibilitychange', () => {
+      if (document.hidden) cerrarModalYFiltros();
+  });
+}
 
+// Init por página: bindings y carga corren en cada astro:page-load.
+document.addEventListener('astro:page-load', () => {
+  if (!document.getElementById('populares')) return;
 
-const btns = document.querySelectorAll('#nav-populares .filtro-section > button');
-btns.forEach(btn => {
-    btn.addEventListener('click', () => {
-        btn.classList.toggle('active');
-        });
-    });
+  cargarPopulares();
+
+  const btns = document.querySelectorAll('#nav-populares .filtro-section > button');
+  btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+          btn.classList.toggle('active');
+          });
+      });
 
 // Función para manejar los botones de filtro de ranking
 function setupRankingFilterButtons(buttonsSelector, targetButtonId) {
@@ -137,39 +153,34 @@ function setupRankingFilterButtons(buttonsSelector, targetButtonId) {
     });
 }
 
-setupRankingFilterButtons('#nav-populares-ranking-section > button', 'btn-populares-filtro-ranking');
+  setupRankingFilterButtons('#nav-populares-ranking-section > button', 'btn-populares-filtro-ranking');
 
-// Refleja el último filtro elegido al entrar a la sección
-const btnRankingActivo = document.querySelector(`#nav-populares-ranking-section > button[data-ranking="${rankingType}"]`);
-if (btnRankingActivo) {
-    btnRankingActivo.classList.add('active');
-    const spanTrigger = document.querySelector('#btn-populares-filtro-ranking span');
-    if (spanTrigger) spanTrigger.textContent = btnRankingActivo.textContent.trim();
-}
+  // Refleja el último filtro elegido al entrar a la sección
+  const btnRankingActivo = document.querySelector(`#nav-populares-ranking-section > button[data-ranking="${rankingType}"]`);
+  if (btnRankingActivo) {
+      btnRankingActivo.classList.add('active');
+      const spanTrigger = document.querySelector('#btn-populares-filtro-ranking span');
+      if (spanTrigger) spanTrigger.textContent = btnRankingActivo.textContent.trim();
+  }
 
-const btnAlert = document.getElementById('btn-populares-alert');
-const modal = document.getElementById('modal-populares');
-if (btnAlert && modal) {
-  btnAlert.addEventListener('click', () => {
-      modal.classList.toggle('active');
-  });
-  document.addEventListener('click', (e) => {
-      if (modal.classList.contains('active') && !modal.contains(e.target) && !btnAlert.contains(e.target)) {
-          modal.classList.remove('active');
-      }
-  });
-}
-const cerrarModalYFiltros = () => {
-    modal?.classList.remove('active');
-    document.querySelectorAll('.btn-filtro').forEach(opcion => {
-        opcion.classList.remove('active');
+  const btnAlert = document.getElementById('btn-populares-alert');
+  const modal = document.getElementById('modal-populares');
+  if (btnAlert && modal) {
+    btnAlert.addEventListener('click', () => {
+        modal.classList.toggle('active');
     });
-};
-window.addEventListener('scroll', cerrarModalYFiltros);
-document.addEventListener('visibilitychange', () => {
-    if (document.hidden) cerrarModalYFiltros();
+    if (!window.__popularesModalDocBound) {
+      window.__popularesModalDocBound = true;
+      document.addEventListener('click', (e) => {
+          const m = document.getElementById('modal-populares');
+          const b = document.getElementById('btn-populares-alert');
+          if (m?.classList.contains('active') && !m.contains(e.target) && !b?.contains(e.target)) {
+              m.classList.remove('active');
+          }
+      });
+    }
+  }
+
+  const scrollContainer = document.querySelector('#pagination-populares');
+  attachWheelScrollHorizontal(scrollContainer);
 });
-
-
-const scrollContainer = document.querySelector('#pagination-populares');
-attachWheelScrollHorizontal(scrollContainer);

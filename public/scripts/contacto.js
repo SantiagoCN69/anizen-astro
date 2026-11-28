@@ -35,6 +35,11 @@ scriptFormspree.onload = () => {
 document.head.appendChild(scriptFormspree);
 
 
+// 2-4. Bindings de UI: corren en cada astro:page-load (el <body> se
+// reemplaza en view transitions y los elementos son nuevos).
+document.addEventListener('astro:page-load', () => {
+if (!document.getElementById('contactoForm')) return;
+
 // 2. Lógica de pestañas (Tabs)
 const tabBtns = document.querySelectorAll('.tab-btn');
 const tipoSelect = document.getElementById('tipo');
@@ -98,3 +103,4 @@ if (anonimoCheckbox && emailInput) {
         }
     });
 }
+});

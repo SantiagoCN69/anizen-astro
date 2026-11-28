@@ -110,19 +110,36 @@ function limpiarVistaIndexPage(loadingSpan, contadorSpan, seccionResultados, res
 }
 
 // === VARIABLES ===
-const pathname = location.pathname;
-const isAnimePage = pathname.endsWith('/anime.html') || pathname.endsWith('anime.html') || pathname.endsWith('anime');
-const isVerPage = pathname.endsWith('/ver.html') || pathname.endsWith('ver.html') || pathname.endsWith('ver');
-const isIndexPage = pathname === '/' || pathname.endsWith('/index.html');
-const busquedasContainer = document.getElementById('busquedas');
-const animeDetails = document.querySelector('.anime-details');
-const verAnime = document.getElementById('main-ver');
-const sidebar = document.querySelector('.sidebar');
-const menuBtn = document.getElementById('menu-toggle');
-const disqusThread = document.getElementById('disqus_thread');
+// Con <ClientRouter /> el body se reemplaza en cada navegación: los elementos
+// y el pathname deben re-resolverse en cada astro:page-load.
+let isAnimePage = false;
+let isVerPage = false;
+let isIndexPage = false;
+let busquedasContainer = null;
+let animeDetails = null;
+let verAnime = null;
+let sidebar = null;
+let menuBtn = null;
+let disqusThread = null;
+let busquedaInput = null;
+
+function refrescarContextoHeader() {
+  const pathname = location.pathname;
+  isAnimePage = pathname.endsWith('/anime.html') || pathname.endsWith('anime.html') || pathname.endsWith('anime');
+  isVerPage = pathname.endsWith('/ver.html') || pathname.endsWith('ver.html') || pathname.endsWith('ver');
+  isIndexPage = pathname === '/' || pathname.endsWith('/index.html');
+  busquedasContainer = document.getElementById('busquedas');
+  animeDetails = document.querySelector('.anime-details');
+  verAnime = document.getElementById('main-ver');
+  sidebar = document.querySelector('.sidebar');
+  menuBtn = document.getElementById('menu-toggle');
+  disqusThread = document.getElementById('disqus_thread');
+  busquedaInput = document.getElementById('busqueda');
+}
 
 // === SEARCH UI ===
-const btnSearch = document.getElementById('btn-search');
+function vincularBotonesHeader() {
+  const btnSearch = document.getElementById('btn-search');
 if (btnSearch) {
   btnSearch.addEventListener('click', () => {
     document.querySelector('header')?.classList.add('search-active');
@@ -133,7 +150,7 @@ if (btnSearch) {
   });
 }
 
-const btnCloseSearch = document.getElementById('btn-close-search');
+  const btnCloseSearch = document.getElementById('btn-close-search');
 if (btnCloseSearch) {
   btnCloseSearch.addEventListener('click', () => {
     document.querySelector('header')?.classList.remove('search-active');
@@ -142,6 +159,7 @@ if (btnCloseSearch) {
     input.value = '';
     input.dispatchEvent(new Event('input'));
   });
+}
 }
 
 // === BÚSQUEDAS RECIENTES ===
@@ -265,7 +283,7 @@ function renderizarBusquedasRecientes() {
     const item = document.createElement('div');
     item.className = 'busqueda-item';
     item.innerHTML = `
-      <a href="/anime?id=${anime.id}" class="busqueda-link">
+      <a href="/anime?id=${anime.id}" data-astro-reload class="busqueda-link">
         <img src="${anime.cover}" alt="${anime.title}">
         <div class="busqueda-info">
           <span class="busqueda-titulo">${anime.title}</span>
@@ -611,7 +629,6 @@ function ver(id) {
 }
 
 // === BÚSQUEDA ===
-const busquedaInput = document.getElementById('busqueda');
 let busquedaTimer, busquedaCountdownInterval, busquedaTextosInterval, initialDelayTimer, ocultarRecientesTimer, currentSearch = 0, currentController = null, currentIaController = null, focusBlurTimer;
 
 // El blur solo ocurre en móvil (para ocultar el teclado) y tras 3s sin
@@ -642,7 +659,8 @@ function sincronizarBusquedasRecientes() {
   else ocultarBusquedasRecientes();
 }
 
-if (busquedaInput) {
+function vincularBusqueda() {
+if (!busquedaInput) return;
   busquedaInput.addEventListener('focus', sincronizarBusquedasRecientes);
 
   busquedaInput.addEventListener('blur', () => {
@@ -801,3 +819,10 @@ initialDelayTimer = setTimeout(() => {
     }, 500);
   });
 }
+
+// Con <ClientRouter /> hay que revincular la UI del header en cada página.
+document.addEventListener('astro:page-load', () => {
+  refrescarContextoHeader();
+  vincularBotonesHeader();
+  vincularBusqueda();
+});

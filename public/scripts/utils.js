@@ -1,3 +1,15 @@
+// Navegación SPA compatible con <ClientRouter /> de Astro: un clic sintético
+// en un <a> es interceptado por el router (swap del body sin recarga).
+// Para /anime y /ver usar location.href (recarga completa, ver data-astro-reload).
+export function navegar(ruta) {
+  const a = document.createElement('a');
+  a.href = ruta;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
 export function aplicarViewTransition(id, ratingHtml, clickedElement = null) {
   document.querySelectorAll('.anime-card.show a').forEach(card => {
     ['.container-img', 'strong', '.rating'].forEach(selector => {
@@ -169,6 +181,9 @@ export function crearAnimeCard(anime, opciones = {}) {
     // Los animes "Próximamente" aún no tienen página: la tarjeta no es un enlace.
     if (anime.estado !== 'estrenar') {
         card.href = episodioUrl ? `/ver?id=${id}&episode=${episodioUrl}` : `/anime?id=${id}`;
+        // /anime y /ver hacen recarga completa: sus scripts leen ?id= al
+        // evaluar el módulo y no pueden re-inicializarse en un view transition.
+        card.setAttribute('data-astro-reload', '');
         card.setAttribute('aria-label', episodioUrl ? `Ver ${titleText} episodio ${episodioUrl}` : `Ver ${titleText}`);
     } else {
         card.removeAttribute('href');

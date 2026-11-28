@@ -426,16 +426,18 @@ if (hasFilters) {
     }
 }
 
-// Cerrar filtros al hacer clic fuera
-document.addEventListener('click', (e) => {
-    if (!e.target.closest('.btn-filtro') && !e.target.closest('.filtro-opciones')) {
-        document.querySelectorAll('.btn-filtro, .filtro-opciones').forEach(el => el.classList.remove('active'));
-    }
-});
-document.querySelectorAll('.filtro-opciones').forEach(f => f.addEventListener('click', e => e.stopPropagation()));
+// Cerrar filtros al hacer clic fuera (listener global: se liga una sola vez)
+if (!window.__dirAv1DocBound) {
+  window.__dirAv1DocBound = true;
+  document.addEventListener('click', (e) => {
+      if (!e.target.closest('.btn-filtro') && !e.target.closest('.filtro-opciones')) {
+          document.querySelectorAll('.btn-filtro, .filtro-opciones').forEach(el => el.classList.remove('active'));
+      }
+  });
+}
 
-// Inicialización
-bindFilterEvents();
+// Inicialización: los bindings corren en astro:page-load porque el DOM se
+// reemplaza en cada view transition y el módulo no se re-evalúa.
 function inicializarFiltrosDesdeURL() {
     // 1. Page
     const page = URL_PARAMS.get('page');
@@ -497,4 +499,11 @@ function inicializarFiltrosDesdeURL() {
     // Actualizar texto de filtros activos
     actualizarTextoFiltrosActivos();
 }
-cargarAnimesConCache();
+// En Astro el módulo no se re-evalúa en view transitions: el init corre en
+// astro:page-load y se autolimita a la página del directorio.
+document.addEventListener('astro:page-load', () => {
+    if (!document.getElementById('main-directorio-av1')) return;
+    document.querySelectorAll('.filtro-opciones').forEach(f => f.addEventListener('click', e => e.stopPropagation()));
+    bindFilterEvents();
+    cargarAnimesConCache();
+});

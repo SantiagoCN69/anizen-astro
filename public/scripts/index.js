@@ -1,6 +1,6 @@
 import { db, auth } from './firebase-login.js';
 import {collection, doc, getDocs, getDoc, updateDoc, setDoc, query, orderBy, limit, where, startAfter} from "https://www.gstatic.com/firebasejs/11.8.0/firebase-firestore.js";
-import { observerAnimeCards, aplicarViewTransition, crearAnimeCard, scrollFilaUnaTarjeta } from './utils.js';
+import { observerAnimeCards, aplicarViewTransition, crearAnimeCard, scrollFilaUnaTarjeta, navegar } from './utils.js';
 import { buildFavoritesAnimePrompt, fetchIAResponse, parseAnimeNamesFromResponse, resolveAnimeByName } from './ai-recommendations.js';
 import { fetchMALRanking, MAL_RANKING_TYPES, MAL_RANKING_LABELS } from './mal-api.js';
 
@@ -107,7 +107,7 @@ function animarSVGCambio(nuevaSeccionId) {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('astro:page-load', () => {
   const contadores = document.querySelectorAll('span.contador');
   contadores.forEach(contadorSpan => {
     let tiempoRestante = 100;
@@ -283,14 +283,14 @@ export function mostrarSeccionDesdesearch() {
   // Las antiguas secciones de listas ahora viven dentro de ?Lista&tab=...
   const listasLegacy = { 'Mis-Favoritos': 'favoritos', 'Viendo': 'viendo', 'Pendientes': 'pendiente', 'Completados': 'visto' };
   if (listasLegacy[id]) {
-    location.replace(`/lista?tab=${listasLegacy[id]}`);
+    navegar(`/lista?tab=${listasLegacy[id]}`);
     return;
   }
 
   // URLs legacy ?Seccion → rutas limpias de Astro.
   const rutaSeccion = RUTAS_SECCION[id];
   if (rutaSeccion) {
-    location.replace(rutaSeccion);
+    navegar(rutaSeccion);
     return;
   }
 
@@ -359,7 +359,15 @@ window.addEventListener('iconoseccion', (e) => {
   if (e.detail) animarSVGCambio(e.detail);
 });
 
-window.addEventListener("DOMContentLoaded", () => {
+// Ciclo de vida Astro: astro:page-load dispara en la carga inicial y tras
+// cada view transition. Al volver a Inicio hay que reiniciar los flags:
+// el DOM fue reemplazado y las secciones están vacías de nuevo.
+document.addEventListener('astro:page-load', () => {
+  if (ES_INICIO) {
+    ultimosCapsCargados = directorioAV1Cargado = directorioJkCargado = false;
+    labCargado = listaCargada = popularesCargados = horariosCargados = false;
+    preferenciasCargadas = contactoCargado = heroSliderCargado = false;
+  }
   mostrarSeccionDesdesearch();
 });
 window.addEventListener("searchchange", () => {
@@ -422,7 +430,7 @@ window.handlesearchChange = function () {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('astro:page-load', () => {
   Promise.all([
     cargarUltimosCapsVistos(),
   ])
@@ -438,7 +446,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!targetId) return;
       const ruta = RUTAS_SECCION[targetId];
       if (ruta) {
-        location.href = ruta;
+        navegar(ruta);
         return;
       }
       history.replaceState(null, '', `?${targetId}`);
@@ -473,7 +481,7 @@ function crearElementoSiguienteCapitulo(itemData) {
  // ✅ CORRECTO
   btn.dataset.title = `ver ${itemData.titulo} EP ${itemData.siguienteCapitulo}`;
   btn.className = 'btn-siguiente-episodio';
-  btn.href = `/ver?id=${itemData.id}&episode=${itemData.siguienteCapitulo}`;
+  btn.href = `/ver?id=${itemData.id}&episode=${itemData.siguienteCapitulo}`; btn.setAttribute("data-astro-reload", "");
   
   const portada = document.createElement('img');
   portada.src = itemData.portada;
@@ -516,7 +524,7 @@ function crearTarjetaContinuarViendo(data) {
 
   const card = document.createElement('a');
   card.className = 'continue-card anime-card';
-  card.href = `/ver?id=${data.id}&episode=${data.siguienteCapitulo}`;
+  card.href = `/ver?id=${data.id}&episode=${data.siguienteCapitulo}`; card.setAttribute("data-astro-reload", "");
   card.dataset.id = data.id;
   card.dataset.episode = data.siguienteCapitulo;
 
@@ -543,7 +551,7 @@ function actualizarTarjetaContinuarViendo(card, data) {
   const total = data.totalCapitulos || 12;
   const capsVistos = Math.max((data.siguienteCapitulo || 1) - 1, 1);
 
-  card.href = `/ver?id=${data.id}&episode=${data.siguienteCapitulo}`;
+  card.href = `/ver?id=${data.id}&episode=${data.siguienteCapitulo}`; card.setAttribute("data-astro-reload", "");
   card.dataset.episode = data.siguienteCapitulo;
 
   const img = card.querySelector('.container-img img');
@@ -921,10 +929,10 @@ function generarSlideHTML(a, i, usarBannerDinamico = false) {
         ${syn ? `<p class="hero-slide__synopsis">${syn}</p>` : ''}
         ${customBadgesHtml}
         <div class="hero-slide__actions ${isPE ? 'left-align' : ''}">
-          <a href="/ver?id=${a.id}&episode=1" class="hero-btn hero-btn--primary ${isPE ? 'hidden' : ''}">
+          <a href="/ver?id=${a.id}&episode=1" data-astro-reload class="hero-btn hero-btn--primary ${isPE ? 'hidden' : ''}">
             <span class="hero-btn__icon" aria-hidden="true"><svg viewBox="-3 0 28 28" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:sketch="http://www.bohemiancoding.com/sketch/ns" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --> <title>play</title> <desc>Created with Sketch Beta.</desc> <defs> </defs> <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" sketch:type="MSPage"> <g id="Icon-Set-Filled" sketch:type="MSLayerGroup" transform="translate(-419.000000, -571.000000)" fill="#000000"> <path d="M440.415,583.554 L421.418,571.311 C420.291,570.704 419,570.767 419,572.946 L419,597.054 C419,599.046 420.385,599.36 421.418,598.689 L440.415,586.446 C441.197,585.647 441.197,584.353 440.415,583.554" id="play" sketch:type="MSShapeGroup"> </path> </g> </g> </g></svg></span> Ver Ahora
           </a>
-          <a href="/anime?id=${a.id}" class="hero-btn hero-btn--secondary">
+          <a href="/anime?id=${a.id}" data-astro-reload class="hero-btn hero-btn--secondary">
             <span class="hero-btn__label">Más información</span>
             <span class="hero-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M6 12H18M18 12L13 7M18 12L13 17" stroke="Currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></span>
           </a>
@@ -1609,7 +1617,7 @@ export async function cargarDatos(container, DocRef, limite = 10, offset = 0, id
 // Las secciones ya son páginas reales: cargarFetch redirige a la ruta.
 function cargarFetch(direccion) {
   const ruta = RUTAS_SECCION[direccion];
-  if (ruta) location.href = ruta;
+  if (ruta) navegar(ruta);
 }
 
 // Preview de Populares en Inicio: pide directamente a la API de MAL un
@@ -1688,7 +1696,7 @@ export async function cargarPopularesPreview() {
 
     // El título y la tarjeta final navegan a la sección Populares completa.
     const irAPopulares = () => {
-      location.href = '/populares';
+      navegar('/populares');
     };
     const verTodo = document.createElement('button');
     verTodo.type = 'button';
@@ -1761,11 +1769,19 @@ function cerrarSidebar() {
   document.body.style.overflow = "";
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+// Listeners globales del chrome ( swipe del sidebar ): se ligan una sola vez
+// y re-resuelven los elementos, porque el <body> se reemplaza en cada swap.
+let chromeSwipeBound = false;
+let navResizeBound = false;
+
+document.addEventListener('astro:page-load', () => {
   const navPagination = document.getElementById("indexpagination");
   if (navPagination) {
     navPagination.addEventListener('scroll', actualizarIndicadorNav, { passive: true });
-    window.addEventListener('resize', actualizarIndicadorNav);
+    if (!navResizeBound) {
+      navResizeBound = true;
+      window.addEventListener('resize', actualizarIndicadorNav);
+    }
     new MutationObserver(actualizarIndicadorNav)
       .observe(navPagination, { attributes: true, attributeFilter: ['class'], subtree: true });
     actualizarIndicadorNav();
@@ -1881,16 +1897,19 @@ document.addEventListener("DOMContentLoaded", () => {
   let drag = { active: false, intent: false, startX: 0, startY: 0, width: 0 };
   const seccionesPermitidas = ['Ultimos-Episodios', 'Lista', 'Preferencias', 'Contacto'];
 
+  if (!chromeSwipeBound) {
+    chromeSwipeBound = true;
   document.addEventListener("touchstart", (e) => {
     const touch = e.touches[0];
     const section = getCurrentSection();
-    const isActive = sidebar.classList.contains("active");
-    
+    const sidebar = document.querySelector(".sidebar");
+    const isActive = sidebar?.classList.contains("active");
+
     if (isException(e.target)) return;
 
     // zonaDeAgarre es 100% de innerWidth (osea < window.innerWidth)
     const canOpen = !isActive && touch.clientX < window.innerWidth && isMobile() && seccionesPermitidas.includes(section);
-    
+
     if (canOpen || (isActive && seccionesPermitidas.includes(section))) {
       drag = { active: true, intent: false, startX: touch.clientX, startY: touch.clientY, width: sidebar.offsetWidth || 250 };
     }
@@ -1898,7 +1917,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.addEventListener("touchmove", (e) => {
     if (!drag.active) return;
-    
+    const sidebar = document.querySelector(".sidebar");
+    if (!sidebar) { drag.active = false; return; }
+
     const deltaX = e.touches[0].clientX - drag.startX;
     const deltaY = e.touches[0].clientY - drag.startY;
 
@@ -1906,7 +1927,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > 5) return drag.active = false; // Scroll vertical
       if (Math.abs(deltaX) > 5) { // Swipe horizontal
         drag.intent = true;
-        sidebar.style.transition = "none"; 
+        sidebar.style.transition = "none";
       } else return;
     }
 
@@ -1920,23 +1941,27 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("touchend", (e) => {
     if (!drag.active) return;
     drag.active = false;
-    
+
     if (!drag.intent) return;
-    
+
+    const sidebar = document.querySelector(".sidebar");
+    const menuBtn = document.getElementById("menu-toggle");
+    if (!sidebar) return;
     const deltaX = e.changedTouches[0].clientX - drag.startX;
     const isActive = sidebar.classList.contains("active");
-    
-    sidebar.style.transition = ""; 
-    sidebar.style.transform = ""; 
+
+    sidebar.style.transition = "";
+    sidebar.style.transform = "";
 
     if (!isActive && deltaX > 50) {
       sidebar.classList.add("active");
-      menuBtn.classList.add("active");
+      menuBtn?.classList.add("active");
       document.body.style.overflow = "hidden";
     } else if (isActive && deltaX < -50) {
       cerrarSidebar();
     }
   }, { passive: true });
+  }
 
   // --- LÓGICA DE NAVEGACIÓN ENTRE SECCIONES ---
   const navigationMap = {
@@ -1971,7 +1996,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (target) {
           const ruta = RUTAS_SECCION[target];
           if (ruta) {
-            location.href = ruta;
+            navegar(ruta);
             return;
           }
           history.replaceState(null, '', `?${target}`);
@@ -2112,27 +2137,35 @@ function actualizarLayout() {
   document.body.classList.toggle('layout-horizontal', activar);
 }
 
-document.getElementById('Colapsar-aside')?.addEventListener('click', () => {
-  document.body.classList.toggle('sidebar-Colapsard');
-  localStorage.setItem('sidebarColapsard', document.body.classList.contains('sidebar-Colapsard'));
-  actualizarLayout();
-});
-
-window.addEventListener('resize', actualizarLayout);
-actualizarLayout(); // Se ejecuta al iniciar para aplicar el estado guardado en localStorage
-
-const ultcaps = document.getElementById('section-ultcaps');
-const historial = document.getElementById('section-historial');
-const populares = document.getElementById('section-populares-preview');
-
-if (ultcaps && historial && populares) {
-  const ajustarPopulares = new ResizeObserver(() => {
-    const cabeEnTodoElAncho = historial.offsetHeight <= ultcaps.offsetHeight;
-    populares.classList.toggle('expandir-todo', cabeEnTodoElAncho);
+// Botón colapsar, layout horizontal y observer de populares: se revinculan
+// en cada página porque el <body> se reemplaza con cada view transition.
+document.addEventListener('astro:page-load', () => {
+  document.getElementById('Colapsar-aside')?.addEventListener('click', () => {
+    document.body.classList.toggle('sidebar-Colapsard');
+    localStorage.setItem('sidebarColapsard', document.body.classList.contains('sidebar-Colapsard'));
+    actualizarLayout();
   });
 
-  ajustarPopulares.observe(ultcaps);
-  ajustarPopulares.observe(historial);
+  actualizarLayout();
+
+  const ultcaps = document.getElementById('section-ultcaps');
+  const historial = document.getElementById('section-historial');
+  const populares = document.getElementById('section-populares-preview');
+
+  if (ultcaps && historial && populares) {
+    const ajustarPopulares = new ResizeObserver(() => {
+      const cabeEnTodoElAncho = historial.offsetHeight <= ultcaps.offsetHeight;
+      populares.classList.toggle('expandir-todo', cabeEnTodoElAncho);
+    });
+
+    ajustarPopulares.observe(ultcaps);
+    ajustarPopulares.observe(historial);
+  }
+});
+
+if (!window.__anizenResizeLayoutBound) {
+  window.__anizenResizeLayoutBound = true;
+  window.addEventListener('resize', actualizarLayout);
 }
 
 // =========================================

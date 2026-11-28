@@ -157,35 +157,40 @@ function inicializar() {
     });
   });
 
-  // Cierra cualquier dropdown de orden al hacer click fuera
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('#Lista .lista-orden-section')) cerrarOrdenes();
-  });
+  // Listeners globales: una sola vez (el módulo no se re-evalúa).
+  if (!window.__listaGlobalBound) {
+    window.__listaGlobalBound = true;
 
-  window.addEventListener('resize', actualizarIndicador);
+    // Cierra cualquier dropdown de orden al hacer click fuera
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#Lista .lista-orden-section')) cerrarOrdenes();
+    });
 
-  // Los clicks del menú global y los redirects legacy llaman a
-  // mostrarSeccionDesdesearch(), que emite 'seccionchange' (index.js).
-  // 'searchchange' queda cubierto porque también pasa por esa función.
-  window.addEventListener('seccionchange', () => {
-    const seccion = decodeURIComponent(window.location.search.split(/[?&]/)[1] || '');
-    if (seccion !== 'Lista') return;
-    const tabUrl = obtenerTabDesdeURL();
-    if (tabUrl && tabUrl !== tabActiva) {
-      activarTab(tabUrl, { actualizarUrl: false });
-    } else if (!tabUrl && tabActiva !== TAB_POR_DEFECTO) {
-      // El menú global navega a "?Lista" sin tab: conservar la pestaña
-      // activa en la URL para recargas y enlaces compartidos.
-      history.replaceState(null, '', `/lista?tab=${tabActiva}`);
-    }
-  });
+    window.addEventListener('resize', actualizarIndicador);
 
-  // Login/cambio de cuenta sin recargar: las listas se vuelven a pedir
-  // con la identidad nueva (index.js actualiza su userID en el mismo evento).
-  document.addEventListener('authStateReady', () => {
-    Object.values(LISTAS).forEach(lista => { lista.cargada = false; });
-    cargarLista(tabActiva);
-  });
+    // Los clicks del menú global y los redirects legacy llaman a
+    // mostrarSeccionDesdesearch(), que emite 'seccionchange' (index.js).
+    // 'searchchange' queda cubierto porque también pasa por esa función.
+    window.addEventListener('seccionchange', () => {
+      const seccion = decodeURIComponent(window.location.search.split(/[?&]/)[1] || '');
+      if (seccion !== 'Lista') return;
+      const tabUrl = obtenerTabDesdeURL();
+      if (tabUrl && tabUrl !== tabActiva) {
+        activarTab(tabUrl, { actualizarUrl: false });
+      } else if (!tabUrl && tabActiva !== TAB_POR_DEFECTO) {
+        // El menú global navega a "/lista" sin tab: conservar la pestaña
+        // activa en la URL para recargas y enlaces compartidos.
+        history.replaceState(null, '', `/lista?tab=${tabActiva}`);
+      }
+    });
+
+    // Login/cambio de cuenta sin recargar: las listas se vuelven a pedir
+    // con la identidad nueva (index.js actualiza su userID en el mismo evento).
+    document.addEventListener('authStateReady', () => {
+      Object.values(LISTAS).forEach(lista => { lista.cargada = false; });
+      cargarLista(tabActiva);
+    });
+  }
 
   activarTab(obtenerTabDesdeURL() || TAB_POR_DEFECTO, { actualizarUrl: false });
 
@@ -194,8 +199,6 @@ function inicializar() {
   window.addEventListener('load', actualizarIndicador);
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', inicializar);
-} else {
-  inicializar();
-}
+// En Astro el init corre en cada astro:page-load; la guarda interna
+// (tabs.length) lo limita a la página de listas.
+document.addEventListener('astro:page-load', inicializar);

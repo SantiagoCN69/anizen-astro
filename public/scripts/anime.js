@@ -310,7 +310,7 @@ function renderRelacionados(anime) {
             <span class="timeline-year">${item.yearStr}</span>
             ${lineaHtml}
           </div>
-          <a href="/anime?id=${item.slug}" class="timeline-card-link" id="anime-${item.id}">
+          <a href="/anime?id=${item.slug}" data-astro-reload class="timeline-card-link" id="anime-${item.id}">
             <div class="timeline-card-horizontal">
               <img src="${item.coverImage}" alt="${item.title}" class="timeline-cover" onerror="this.src='img/loading.png'" style="view-transition-name: cover-${item.slug}">
               <div class="timeline-info">
@@ -664,7 +664,7 @@ const userId = auth.currentUser?.uid || localStorage.getItem("userID");
 const createEpisodeButton = (ep, vistos = [], internalId) => {
   const li = document.createElement('li');
   const btn = document.createElement('a');
-  btn.href = `ver?id=${id}&episode=${ep.number}`;
+  btn.href = `ver?id=${id}&episode=${ep.number}`; btn.setAttribute("data-astro-reload", "");
   btn.setAttribute('aria-label', `Ep ${ep.number}`);
   const visto = vistos.includes(ep.number.toString());
   btn.className = `episode-btn ${visto ? 'ep-visto' : 'ep-no-visto'}`;
@@ -1741,7 +1741,7 @@ function actualizarBotonVerAhora(episodios, vistos = []) {
   }
 
   ctaFill.style.setProperty('--progress', progreso.toFixed(1));
-  contenedor.href = `ver?id=${id}&episode=${epObjetivo.number}`;
+  contenedor.href = `ver?id=${id}&episode=${epObjetivo.number}`; contenedor.setAttribute("data-astro-reload", "");
 }
 
 const btnViendo = document.getElementById('btn-viendo');

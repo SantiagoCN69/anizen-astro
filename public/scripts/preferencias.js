@@ -193,10 +193,9 @@ const exportarDatos = async (btnElement) => {
 };
 
 function initPreferencias() {
-  if (window.__preferenciasInit) {
-    return;
-  }
-  window.__preferenciasInit = true;
+  // Sin guardia global: en Astro el init corre en cada astro:page-load y los
+  // elementos del <body> son nuevos tras cada view transition. Los listeners
+  // globales internos van protegidos individualmente.
 
   const cachedName = localStorage.getItem('cachedUserDisplayName');
   if (cachedName) {
@@ -275,9 +274,12 @@ function initPreferencias() {
       aplicarAnimaciones(animacionesOn);
     }
 
-    window.addEventListener('estadoAhorroBateria', (event) => {
-      actualizarEstadoAhorroBateria(event.detail.activo);
-    });
+    if (!window.__prefBateriaBound) {
+      window.__prefBateriaBound = true;
+      window.addEventListener('estadoAhorroBateria', (event) => {
+        actualizarEstadoAhorroBateria(event.detail.activo);
+      });
+    }
 
     toggleAnimaciones.addEventListener('change', () => {
       // Solo anulamos el ahorro automático si está actuando en este momento
@@ -433,7 +435,11 @@ function initPreferencias() {
   }
 }
 
-initPreferencias();
+// En Astro corre en cada astro:page-load; sale temprano si no es esta página.
+document.addEventListener('astro:page-load', () => {
+  if (!document.querySelector('.preferencias-container')) return;
+  initPreferencias();
+});
 
 const cargarTemaDesdeFirestore = async () => {
   if (!auth.currentUser) return;
