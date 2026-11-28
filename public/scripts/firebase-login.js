@@ -1,8 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.8.0/firebase-auth.js";
 import { getFirestore, collection, getDocs, query, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.8.0/firebase-firestore.js";
-import { firebaseConfig } from "./firebaseconfig.js";
 import { mountThemeDots } from "./theme-dots.js";
+import { firebaseConfig } from "./firebaseconfig.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
