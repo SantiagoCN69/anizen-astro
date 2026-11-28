@@ -6,7 +6,9 @@ import { fetchMALRanking, MAL_RANKING_TYPES, MAL_RANKING_LABELS } from './mal-ap
 
 // En Astro cada sección es una página real. El router SPA por query params
 // solo existe en '/'; en el resto de rutas este módulo actúa como librería.
-const ES_INICIO = location.pathname === '/' || location.pathname === '';
+// Debe evaluarse en cada llamada: el módulo no se re-evalúa en view
+// transitions y location.pathname cambia con cada navegación.
+const esInicio = () => location.pathname === '/' || location.pathname === '' || location.pathname === '/index.html';
 const RUTAS_SECCION = {
   'Ultimos-Episodios': '/',
   'Lista': '/lista',
@@ -274,7 +276,7 @@ function crearTarjetaDeLista(anime) {
 
 export function mostrarSeccionDesdesearch() {
   // Fuera de '/' no hay secciones conmutables: las páginas ya son rutas reales.
-  if (!ES_INICIO) return;
+  if (!esInicio()) return;
 
   let search = window.location.search;
 
@@ -365,7 +367,7 @@ window.addEventListener('iconoseccion', (e) => {
 // cada view transition. Al volver a Inicio hay que reiniciar los flags:
 // el DOM fue reemplazado y las secciones están vacías de nuevo.
 document.addEventListener('astro:page-load', () => {
-  if (ES_INICIO) {
+  if (esInicio()) {
     ultimosCapsCargados = directorioAV1Cargado = directorioJkCargado = false;
     labCargado = listaCargada = popularesCargados = horariosCargados = false;
     preferenciasCargadas = contactoCargado = heroSliderCargado = false;
@@ -410,7 +412,7 @@ function actualizarIndicadorActivo(targetItem = null) {
 }
 
 window.handlesearchChange = function () {
-  if (!ES_INICIO) return;
+  if (!esInicio()) return;
   let search = decodeURIComponent(window.location.search.split(/[?&]/)[1] || '');
 
   if (!search) {
