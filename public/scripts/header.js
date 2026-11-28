@@ -423,7 +423,7 @@ async function cargarSugerenciasSinResultados(id, container) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const response = await fetch(`https://backend-animeflv-lite.onrender.com/api/search?q=${encodeURIComponent(id)}`, { signal: controller.signal });
+    const response = await fetch(`/api/search?q=${encodeURIComponent(id)}`, { signal: controller.signal });
     if (!response.ok) throw new Error('Error al cargar sugerencias');
     const animeData = await response.json();
     const resultados = animeData || [];
@@ -763,7 +763,7 @@ initialDelayTimer = setTimeout(() => {
       }, 3000);
 
       currentController = new AbortController();
-      fetch(`https://backend-animeflv-lite.onrender.com/api/search?q=${encodeURIComponent(valor)}`, { signal: currentController.signal })
+      fetch(`/api/search?q=${encodeURIComponent(valor)}`, { signal: currentController.signal })
         .then(res => {
           if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
           return res.json();

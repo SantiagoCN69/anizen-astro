@@ -1,7 +1,7 @@
 import { attachWheelScrollHorizontal } from './utils.js';
 
-const IA_CHAT_URL = 'https://backend-ia-anime.onrender.com/api/chat';
-const SEARCH_URL = 'https://backend-animeflv-lite.onrender.com/api/search';
+const IA_CHAT_URL = '/api/chat';
+const SEARCH_URL = '/api/search';
 
 export const IA_SECTION_HTML = `
 <div id="recomendaciones-ia-busqueda" class="recomendaciones-ia-busqueda">

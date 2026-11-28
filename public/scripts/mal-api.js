@@ -1,6 +1,6 @@
 // --- API DE MYANIMELIST v2 VÍA PROXY DE NETLIFY ---
 // Apunta directamente a Netlify aunque estés navegando desde Cloudflare Workers u otro dominio
-const MAL_PROXY_URL = 'https://anizenlite.netlify.app/.netlify/functions/mal-proxy-v3';
+const MAL_PROXY_URL = '/api/mal';
 
 // Mismos nombres que los botones de filtro de populares.html
 export const MAL_RANKING_TYPES = ['bypopularity', 'all', 'airing', 'upcoming', 'tv', 'movie', 'ova', 'special', 'favorite'];
