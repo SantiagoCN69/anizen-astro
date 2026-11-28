@@ -2259,6 +2259,19 @@ if (!window.__anizenResizeLayoutBound) {
   });
   obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
+  // View transitions: el <body> se reemplaza en cada navegación. El tooltip
+  // inyectado muere con el body viejo y el observer queda apuntando a un
+  // nodo detached -> hay que recrear el tooltip y re-observar el body nuevo.
+  document.addEventListener('astro:page-load', () => {
+    isColapsard = document.body.classList.contains('sidebar-Colapsard');
+    isLarge = window.matchMedia('(min-width: 601px)').matches;
+    tooltip = null;
+    active = null;
+    if (rafId) cancelAnimationFrame(rafId);
+    obs.disconnect();
+    obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  });
+
   const cleanup = () => { hide(); clearTimeout(timer); obs.disconnect(); };
   window.addEventListener('beforeunload', cleanup);
   window.addEventListener('pagehide', cleanup);
