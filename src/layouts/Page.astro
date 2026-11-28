@@ -28,7 +28,14 @@ const { styles = [], script, indexCss = true, ...baseProps } = Astro.props;
   <Header />
   <Sidebar />
 
-  <slot />
+  {indexCss ? (
+    // En el SPA vanilla el contenido vivía dentro de <section class="content-section">
+    // que aportaba el margin-left del sidebar. Se replica como wrapper para no
+    // romper el width:100% de los <main> internos.
+    <div class="content-section"><slot /></div>
+  ) : (
+    <slot />
+  )}
 
   <Footer />
 
