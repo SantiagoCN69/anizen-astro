@@ -1,5 +1,5 @@
 
-const CACHE_VERSION = 'v8.7.54';
+const CACHE_VERSION = 'v9-astro-1';
 
 const STATIC_CACHE = `anizenlite-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `anizenlite-pages-${CACHE_VERSION}`;
@@ -12,16 +12,15 @@ const OFFLINE_URL = '/offline.html';
 
 const STATIC_ASSETS = [
   '/',
-  '/index.html',
   '/offline.html',
-  '/directorioav1.html',
-  '/directoriojk.html',
-  '/horarios.html',
-  '/recomendaciones.html',
-  '/populares.html',
-  '/lista.html',
-  '/preferencias.html',
-  '/contacto.html',
+  '/directorio',
+  '/directorio-jk',
+  '/horarios',
+  '/recomendaciones',
+  '/populares',
+  '/lista',
+  '/preferencias',
+  '/contacto',
 
   '/manifest.json',
 

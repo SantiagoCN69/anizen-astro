@@ -510,7 +510,7 @@ function crearElementoSiguienteCapitulo(itemData) {
  // ✅ CORRECTO
   btn.dataset.title = `ver ${itemData.titulo} EP ${itemData.siguienteCapitulo}`;
   btn.className = 'btn-siguiente-episodio';
-  btn.href = `/ver?id=${itemData.id}&episode=${itemData.siguienteCapitulo}`; btn.setAttribute("data-astro-reload", "");
+  btn.href = `/ver/${itemData.id}/${itemData.siguienteCapitulo}`; btn.setAttribute("data-astro-reload", "");
   
   const portada = document.createElement('img');
   portada.src = itemData.portada;
@@ -553,7 +553,7 @@ function crearTarjetaContinuarViendo(data) {
 
   const card = document.createElement('a');
   card.className = 'continue-card anime-card';
-  card.href = `/ver?id=${data.id}&episode=${data.siguienteCapitulo}`; card.setAttribute("data-astro-reload", "");
+  card.href = `/ver/${data.id}/${data.siguienteCapitulo}`; card.setAttribute("data-astro-reload", "");
   card.dataset.id = data.id;
   card.dataset.episode = data.siguienteCapitulo;
 
@@ -580,7 +580,7 @@ function actualizarTarjetaContinuarViendo(card, data) {
   const total = data.totalCapitulos || 12;
   const capsVistos = Math.max((data.siguienteCapitulo || 1) - 1, 1);
 
-  card.href = `/ver?id=${data.id}&episode=${data.siguienteCapitulo}`; card.setAttribute("data-astro-reload", "");
+  card.href = `/ver/${data.id}/${data.siguienteCapitulo}`; card.setAttribute("data-astro-reload", "");
   card.dataset.episode = data.siguienteCapitulo;
 
   const img = card.querySelector('.container-img img');
@@ -959,7 +959,7 @@ function generarSlideHTML(a, i, usarBannerDinamico = false) {
         ${syn ? `<p class="hero-slide__synopsis">${syn}</p>` : ''}
         ${customBadgesHtml}
         <div class="hero-slide__actions ${isPE ? 'left-align' : ''}">
-          <a href="/ver?id=${a.id}&episode=1" data-astro-reload class="hero-btn hero-btn--primary ${isPE ? 'hidden' : ''}">
+          <a href="/ver/${a.id}/1" data-astro-reload class="hero-btn hero-btn--primary ${isPE ? 'hidden' : ''}">
             <span class="hero-btn__icon" aria-hidden="true"><svg viewBox="-3 0 28 28" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:sketch="http://www.bohemiancoding.com/sketch/ns" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --> <title>play</title> <desc>Created with Sketch Beta.</desc> <defs> </defs> <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" sketch:type="MSPage"> <g id="Icon-Set-Filled" sketch:type="MSLayerGroup" transform="translate(-419.000000, -571.000000)" fill="#000000"> <path d="M440.415,583.554 L421.418,571.311 C420.291,570.704 419,570.767 419,572.946 L419,597.054 C419,599.046 420.385,599.36 421.418,598.689 L440.415,586.446 C441.197,585.647 441.197,584.353 440.415,583.554" id="play" sketch:type="MSShapeGroup"> </path> </g> </g> </g></svg></span> Ver Ahora
           </a>
           <a href="/${a.id}" data-astro-reload class="hero-btn hero-btn--secondary">

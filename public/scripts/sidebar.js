@@ -172,7 +172,7 @@ function inicializarSidebar(sidebarSelector = '.sidebar', toggleId = 'menu-toggl
 function crearElementoSiguienteCapitulo({ portada, titulo, siguienteCapitulo, id, totalCapitulos }) {
   const btn = document.createElement('a');
   btn.className = 'btn-siguiente-episodio';
-  btn.href = `/ver?id=${id}&episode=${siguienteCapitulo}`; btn.setAttribute("data-astro-reload", "");
+  btn.href = `/ver/${id}/${siguienteCapitulo}`; btn.setAttribute("data-astro-reload", "");
 
   const img = document.createElement('img');
   img.src = portada;

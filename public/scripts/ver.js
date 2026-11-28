@@ -562,9 +562,15 @@ async function seleccionarResultadoTMDBParaVidrift(resultados) {
 }
 
 const params = new URLSearchParams(location.search);
-const animeId = params.get("id");
-const episodeNumber = params.get("episode");
+// /ver?id=&episode= (legacy) o /ver/slug/cap (ruta limpia SSR)
+const pathVer = location.pathname.match(/^\/ver\/([^/]+)\/([^/?]+)/);
+const animeId = params.get("id") ?? pathVer?.[1] ?? null;
+const episodeNumber = params.get("episode") ?? pathVer?.[2] ?? null;
 const serversParam = params.get("servers"); // "sub" o "dob"
+
+// URL limpia del episodio actual (con ?servers= solo si aplica).
+const urlEpisodio = (num, servers) =>
+  `/ver/${encodeURIComponent(animeId)}/${encodeURIComponent(num)}${servers ? `?servers=${servers}` : ''}`;
 
 // Algunos proveedores pueden forzar una navegación del documento superior. El
 // navegador limpia la consola en ese caso, así que conservamos el último salto
@@ -888,11 +894,8 @@ function seleccionarCapitulo(numCapitulo) {
   // Actualizar estado
   episodioActualIndex = numCapitulo;
   
-  // Actualizar URL sin recargar la página (incluyendo el modo actual)
-  const newUrl = new URL(window.location);
-  newUrl.searchParams.set("episode", numCapitulo);
-  newUrl.searchParams.set("servers", modoDoblado ? "dob" : "sub");
-  window.history.pushState({}, "", newUrl);
+  // Actualizar URL sin recargar la página (ruta limpia /ver/slug/cap)
+  window.history.pushState({}, "", urlEpisodio(numCapitulo, modoDoblado ? "dob" : "sub"));
   
   // Cerrar dropdown inmediatamente
   if (dropdownCapitulos) {
@@ -2084,7 +2087,7 @@ async function cargarVideoDesdeEpisodioInterno(index) {
   history.replaceState(
     {},
     "",
-    `${window.location.pathname}?id=${animeId}&episode=${ep.number}&servers=${modoDoblado ? "dob" : "sub"}`
+    urlEpisodio(ep.number, modoDoblado ? "dob" : "sub")
   );
 
   // Los botones anterior/siguiente y el dropdown reflejan el nuevo episodio
@@ -3506,11 +3509,8 @@ window.addEventListener('message', async (event) => {
       // Actualizar el episodio actual
       episodioActualIndex = episodioLocalVidrift;
 
-      // Actualizar URL
-      const newUrl = new URL(window.location);
-      newUrl.searchParams.set("episode", episodioLocalVidrift);
-      newUrl.searchParams.set("servers", modoDoblado ? "dob" : "sub");
-      window.history.pushState({}, "", newUrl);
+      // Actualizar URL (ruta limpia)
+      window.history.pushState({}, "", urlEpisodio(episodioLocalVidrift, modoDoblado ? "dob" : "sub"));
 
       sincronizarUINavegacion();
 

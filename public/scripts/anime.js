@@ -666,7 +666,7 @@ const userId = auth.currentUser?.uid || localStorage.getItem("userID");
 const createEpisodeButton = (ep, vistos = [], internalId) => {
   const li = document.createElement('li');
   const btn = document.createElement('a');
-  btn.href = `ver?id=${id}&episode=${ep.number}`; btn.setAttribute("data-astro-reload", "");
+  btn.href = `/ver/${id}/${ep.number}`; btn.setAttribute("data-astro-reload", "");
   btn.setAttribute('aria-label', `Ep ${ep.number}`);
   const visto = vistos.includes(ep.number.toString());
   btn.className = `episode-btn ${visto ? 'ep-visto' : 'ep-no-visto'}`;
@@ -1743,7 +1743,7 @@ function actualizarBotonVerAhora(episodios, vistos = []) {
   }
 
   ctaFill.style.setProperty('--progress', progreso.toFixed(1));
-  contenedor.href = `ver?id=${id}&episode=${epObjetivo.number}`; contenedor.setAttribute("data-astro-reload", "");
+  contenedor.href = `/ver/${id}/${epObjetivo.number}`; contenedor.setAttribute("data-astro-reload", "");
 }
 
 const btnViendo = document.getElementById('btn-viendo');
