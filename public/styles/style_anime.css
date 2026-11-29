@@ -1603,6 +1603,7 @@ margin-bottom: 2.5rem;
 }
 .anime-container1 img {
 width: 100%;
+max-width: 100%;
 height: auto;
 }
 #botones-estado, #info1 {
