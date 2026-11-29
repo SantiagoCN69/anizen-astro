@@ -2122,56 +2122,6 @@ document.addEventListener('astro:page-load', () => {
   }, { passive: true });
   }
 
-  // --- LÓGICA DE NAVEGACIÓN ENTRE SECCIONES ---
-  const navigationMap = {
-    'Ultimos-Episodios': { left: 'DirectorioAV1' },
-    'DirectorioJK': { left: 'Recomendaciones', right: 'Ultimos-Episodios' },
-    'DirectorioAV1': { left: 'Lista', right: 'Ultimos-Episodios' },
-    'Lista': { left: 'Recomendaciones', right: 'DirectorioAV1' },
-    'Recomendaciones': { left: 'Horarios', right: 'Lista' },
-    'Populares': { left: 'Horarios', right: 'Recomendaciones' },
-    'Horarios': { right: 'Recomendaciones', left: null }
-  };
-
-  sections.forEach(section => {
-    section.addEventListener('touchstart', (e) => {
-      const touch = e.touches[0];
-      section._touch = {
-        startX: e.changedTouches[0].screenX,
-        startY: e.changedTouches[0].screenY,
-        ignore: isException(document.elementFromPoint(touch.clientX, touch.clientY))
-      };
-    }, { passive: true });
-
-    section.addEventListener('touchend', (e) => {
-      if (section._touch?.ignore || document.body.style.overflow === "hidden") return;
-      
-      const dx = e.changedTouches[0].screenX - section._touch.startX;
-      const dy = Math.abs(e.changedTouches[0].screenY - section._touch.startY);
-      
-      if (Math.abs(dx) > 50 && dy < 35) {
-        const target = navigationMap[section.id]?.[dx < 0 ? 'left' : 'right'];
-        // Solo navegar si hay un target válido (no null)
-        if (target) {
-          const ruta = RUTAS_SECCION[target];
-          if (ruta) {
-            navegar(ruta);
-            return;
-          }
-          history.replaceState(null, '', `?${target}`);
-          
-          // Llamar a la función directamente (está exportada como módulo ES6)
-          if (typeof mostrarSeccionDesdesearch === 'function') {
-            mostrarSeccionDesdesearch();
-          } else if (window.mostrarSeccionDesdesearch) {
-            window.mostrarSeccionDesdesearch();
-          }
-        }
-        // Si target es null, no hacer nada (no navegar)
-      }
-    }, { passive: true });
-  });
-
   // --- PREVENCIÓN DE OVERSCROLL EN EL SIDEBAR ---
   let sbStartY = 0;
   sidebar.addEventListener("touchstart", e => sbStartY = e.touches[0].pageY, { passive: false });
