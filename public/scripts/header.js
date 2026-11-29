@@ -694,12 +694,14 @@ if (!busquedaInput) return;
 
     if (!valor || valor.length < 2) {
       if (isIndexPage) {
-        // Solo reescribir la URL si estábamos en resultados: evita el
-        // parpadeo ?Ultimos-Episodios -> ?Busqueda-Resultados al teclear.
-        if (location.search === '?Busqueda-Resultados') {
-          history.replaceState(null, '', '?Ultimos-Episodios');
-        }
         limpiarVistaIndexPage(loadingSpan, contadorSpan, seccionResultados, resultadosContainer);
+        // Si se llegó vía búsqueda desde una sección (?Busqueda-Resultados),
+        // al limpiar hay que volver a '/' o handlesearchChange re-mostrará
+        // la sección de resultados vacía.
+        if (location.search === '?Busqueda-Resultados') {
+          history.replaceState(null, '', '/');
+          window.dispatchEvent(new Event('searchchange'));
+        }
       } else {
         limpiarVistaAnimePage();
       }
@@ -720,9 +722,6 @@ if (!busquedaInput) return;
         if (sec.id !== 'Busqueda-Resultados' && !sec.classList.contains('hidden')) sec.classList.add('hidden');
       });
       seccionResultados?.classList.remove('hidden');
-      // La URL refleja la sección de resultados mientras se busca, igual
-      // que el SPA vanilla con sus ?Seccion.
-      history.replaceState(null, '', '?Busqueda-Resultados');
       window.dispatchEvent(new CustomEvent('iconoseccion', { detail: 'Busqueda-Resultados' }));
       if (resultadosContainer) {
         // Limpiar todo excepto el loadingSpan
