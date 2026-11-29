@@ -19,7 +19,6 @@
 #indexpagination {display: none;}
 
 @media screen and (max-width: 600px) {
-  .content-section {margin-inline: 1rem !important;}
   #indexpagination {display: flex;}
 
   #btn-Recomendaciones, #btn-directorio2, #btn-horarios, #btn-populares, #btn-ultimos-caps {display: none;}
@@ -335,10 +334,6 @@ body.cv-sidebar #section-continuar-viendo {
 
   @media (min-width: 601px) {
 
-
-.content-section {
-  margin-left: calc(220px + 2rem);
-}
 
 footer {
   margin-left: 220px;
