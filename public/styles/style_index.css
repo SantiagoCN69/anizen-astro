@@ -455,7 +455,7 @@ footer {
     min-width: 0;
   }
   
-  &.expandir-todo {
+  & #section-populares-preview.expandir-todo {
     grid-column: 1 / -1;
   }
   
