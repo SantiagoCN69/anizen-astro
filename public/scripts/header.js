@@ -693,8 +693,14 @@ if (!busquedaInput) return;
     const resultadosContainer = document.getElementById('resultados-busqueda');
 
     if (!valor || valor.length < 2) {
-      if (isIndexPage) limpiarVistaIndexPage(loadingSpan, contadorSpan, seccionResultados, resultadosContainer);
-      else limpiarVistaAnimePage();
+      if (isIndexPage) {
+        // La URL debe volver a la sección por defecto antes de que
+        // handlesearchChange (dentro de limpiarVistaIndexPage) la lea.
+        history.replaceState(null, '', '?Ultimos-Episodios');
+        limpiarVistaIndexPage(loadingSpan, contadorSpan, seccionResultados, resultadosContainer);
+      } else {
+        limpiarVistaAnimePage();
+      }
       return;
     }
 
@@ -712,6 +718,9 @@ if (!busquedaInput) return;
         if (sec.id !== 'Busqueda-Resultados' && !sec.classList.contains('hidden')) sec.classList.add('hidden');
       });
       seccionResultados?.classList.remove('hidden');
+      // La URL refleja la sección de resultados mientras se busca, igual
+      // que el SPA vanilla con sus ?Seccion.
+      history.replaceState(null, '', '?Busqueda-Resultados');
       window.dispatchEvent(new CustomEvent('iconoseccion', { detail: 'Busqueda-Resultados' }));
       if (resultadosContainer) {
         // Limpiar todo excepto el loadingSpan
