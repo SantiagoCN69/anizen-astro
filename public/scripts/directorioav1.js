@@ -245,8 +245,10 @@ function actualizarLinkBusqueda() {
 }
 
 // Le pasamos un parámetro que por defecto sea true
-async function ejecutarBusqueda(resetPage = true) {
-    // Si viene de un evento del DOM (click), resetPage será un objeto Event. 
+// queryOverride: query string ya construida (carga inicial desde URL);
+// si es null se deriva de los botones de filtro activos en el DOM.
+async function ejecutarBusqueda(resetPage = true, queryOverride = null) {
+    // Si viene de un evento del DOM (click), resetPage será un objeto Event.
     // Lo convertimos a booleano de forma segura.
     const debeResetear = typeof resetPage === 'boolean' ? resetPage : true;
 
@@ -254,7 +256,9 @@ async function ejecutarBusqueda(resetPage = true) {
         currentPage = 1; // Volvemos a la página 1 al filtrar
     }
 
-    const { apiUrl, browserUrl } = actualizarLinkBusqueda();
+    const { apiUrl, browserUrl } = queryOverride !== null
+        ? { apiUrl: `${API_BASE_URL}&${queryOverride}`, browserUrl: queryOverride }
+        : actualizarLinkBusqueda();
     DOM.resultados.innerHTML = '<span class="span-carga">Cargando...</span>';
     
     try {
@@ -396,14 +400,20 @@ async function cargarAnimesConCache() {
     const hasFilters = ['letter', 'genre', 'minYear', 'maxYear', 'category', 'status', 'order', 'page'].some(f => URL_PARAMS.has(f));
     
 if (hasFilters) {
-        inicializarFiltrosDesdeURL(); 
-        
+        inicializarFiltrosDesdeURL();
+
         if (URL_PARAMS.has('page')) {
             currentPage = parseInt(URL_PARAMS.get('page'));
         }
-        
-        // Le pasamos false para que respete el currentPage de la URL
-        await ejecutarBusqueda(false); 
+
+        // Query directa desde la URL: actualizarLinkBusqueda() solo refleja
+        // botones de filtro existentes, así que un ?genre= de la URL sin
+        // botón correspondiente (o cualquier param extra) se perdería y el
+        // pushState dejaría la URL "limpia" en vez del filtro pedido.
+        const qs = new URLSearchParams(URL_PARAMS);
+        qs.delete('DirectorioAV1');
+        if (currentPage <= 1) qs.delete('page');
+        await ejecutarBusqueda(false, qs.toString());
         return;
     }
 
