@@ -251,8 +251,13 @@ async function cargarUltimosCapsVistos() {
 // ============================================================================
 // astro:page-load cubre la carga inicial y cada view transition de Astro.
 document.addEventListener('astro:page-load', () => {
-  // Restaurar estado de sidebar colapsada (el <body> se reemplaza en cada swap).
-  document.body.classList.toggle('sidebar-Colapsard', localStorage.getItem('sidebarColapsard') === 'true');
+  // Restaurar estado de sidebar colapsada (el <body> se reemplaza en cada
+  // swap). Solo en páginas con sidebar permanente (.content-section): en
+  // anime/ver el sidebar es un drawer y la clase activaría estilos de
+  // colapsado que no aplican (p.ej. margin-left del footer).
+  const esSidebarPermanente = !!document.querySelector('.content-section');
+  document.body.classList.toggle('sidebar-Colapsard',
+    esSidebarPermanente && localStorage.getItem('sidebarColapsard') === 'true');
   // Ocultar "Continuar viendo" si no hay datos para el usuario actual.
   const userID = localStorage.getItem('userID') || 'null';
   const cvSidebar = document.getElementById('continuar-viendo-sidebar');
