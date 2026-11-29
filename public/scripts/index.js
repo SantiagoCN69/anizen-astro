@@ -542,10 +542,17 @@ const RUTA_A_TARGET = {
   '/contacto': 'Contacto',
 };
 
+// Última sección visitada: en anime/ver no hay sección propia, así que el
+// sidebar mantiene resaltada la sección desde la que se navegó (el
+// indicador deslizante sigue visible en vez de desaparecer).
+let ultimaSeccionActiva = 'Ultimos-Episodios';
+
 document.addEventListener('astro:page-load', () => {
   // Marcar el item activo del sidebar/navbar según la ruta y posicionar el
   // indicador deslizante (antes lo hacía mostrarSeccionDesdesearch, solo home).
-  const target = RUTA_A_TARGET[location.pathname];
+  const targetRuta = RUTA_A_TARGET[location.pathname];
+  if (targetRuta) ultimaSeccionActiva = targetRuta;
+  const target = targetRuta || ultimaSeccionActiva;
   document.querySelectorAll('.menu-item').forEach(item =>
     item.classList.toggle('active-menu-item', item.dataset.target === target)
   );
