@@ -1,5 +1,5 @@
 
-const CACHE_VERSION = 'v9-astro-1';
+const CACHE_VERSION = 'v10-astro-1';
 
 const STATIC_CACHE = `anizenlite-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `anizenlite-pages-${CACHE_VERSION}`;

@@ -61,6 +61,54 @@ const ogImage = image || `${SITE}/icons/ogimagen.png`;
 <link rel="manifest" href="/manifest.json">
 <link rel="shortcut icon" href="/icons/icon3.png" type="image/x-icon">
 <script is:inline>
+  // Limpieza total de datos del sitio (localStorage, sessionStorage,
+  // Cache API, IndexedDB y service workers).
+  // - ?reset=1 o ?factory-reset fuerza el borrado manual.
+  // - Si la versión guardada no coincide con BUILD se limpia y recarga:
+  //   invalida credenciales y cachés de versiones viejas del cliente.
+  // Subir BUILD cuando cambie el esquema de datos guardados.
+  (function () {
+    var BUILD = '2026-02-cache-reset';
+    var params = new URLSearchParams(location.search);
+    var forzar = params.has('reset') || params.has('factory-reset');
+    var guardada = null;
+    try { guardada = localStorage.getItem('__anizenBuild'); } catch (e) {}
+    if (!forzar && guardada === BUILD) return;
+    // Si ya limpiamos en esta pestaña no recargar en bucle.
+    var yaLimpio = false;
+    try { yaLimpio = sessionStorage.getItem('__anizenWiped') === BUILD; } catch (e) {}
+    try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+    try { localStorage.setItem('__anizenBuild', BUILD); } catch (e) {}
+    try { sessionStorage.setItem('__anizenWiped', BUILD); } catch (e) {}
+    if (yaLimpio) return;
+    var terminar = function () { location.replace(location.pathname); };
+    var tareas = [];
+    try {
+      if (window.caches && caches.keys) {
+        tareas.push(caches.keys().then(function (ks) {
+          return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+        }));
+      }
+    } catch (e) {}
+    try {
+      if (window.indexedDB && indexedDB.databases) {
+        tareas.push(indexedDB.databases().then(function (dbs) {
+          dbs.forEach(function (d) { if (d.name) indexedDB.deleteDatabase(d.name); });
+        }));
+      }
+    } catch (e) {}
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        tareas.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+          return Promise.all(rs.map(function (r) { return r.unregister(); }));
+        }));
+      }
+    } catch (e) {}
+    Promise.allSettled(tareas).then(terminar, terminar);
+    setTimeout(terminar, 3000);
+  })();
+</script>
+<script is:inline>
   if (localStorage.animaciones === 'true') {
     document.write('<link rel="stylesheet" href="/styles/transition.css">');
   }
