@@ -454,7 +454,11 @@ footer {
     grid-row: 2;
     min-width: 0;
   }
-
+  
+  &.expandir-todo {
+    grid-column: 1 / -1;
+  }
+  
   & #section-historial {
     grid-column: 2;
     grid-row: 1 / span 2;
