@@ -16,6 +16,16 @@ export const GET: APIRoute = (context) => {
     measurementId: getEnv(context, 'FIREBASE_MEASUREMENT_ID'),
   };
 
+  // Si faltan vars (p.ej. no definidas en Cloudflare) fallar explicitamente:
+  // un config vacio llega al navegador como {} y Firebase tira
+  // auth/invalid-api-key sin pista del motivo real.
+  if (!cfg.apiKey) {
+    return new Response(
+      `// ERROR: variables FIREBASE_* no definidas en el entorno del worker.\n`,
+      { status: 500, headers: { 'Content-Type': 'text/javascript; charset=utf-8' } },
+    );
+  }
+
   return new Response(`export const firebaseConfig = ${JSON.stringify(cfg)};\n`, {
     headers: {
       'Content-Type': 'text/javascript; charset=utf-8',
