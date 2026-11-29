@@ -7,10 +7,12 @@ let eventsBound = false;
 const API_URL = '/api/schedule';
 const CACHE_KEY = 'cache-horarios';
 const DIAS_SEMANA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+// Getters: el módulo persiste entre view transitions pero el DOM se
+// reemplaza en cada swap; las referencias fijas quedarían muertas.
 const DOM = {
-  buttons: document.getElementById('day-buttons'),
-  search: document.getElementById('search-input'),
-  grid: document.getElementById('anime-grid')
+  get buttons() { return document.getElementById('day-buttons'); },
+  get search() { return document.getElementById('search-input'); },
+  get grid() { return document.getElementById('anime-grid'); }
 };
 
 const getTodayName = () => DIAS_SEMANA[new Date().getDay()];

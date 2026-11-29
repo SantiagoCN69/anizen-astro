@@ -24,23 +24,27 @@ let totalPages = 1;
 let filtrosAntesDeAbrirMenu = null; // Para detectar cambios en filtros móviles
 
 // --- ELEMENTOS DEL DOM ---
+// Getters: el módulo persiste entre view transitions pero el DOM se
+// reemplaza en cada swap; las referencias fijas quedarían muertas.
 const DOM = {
-    resultados: document.getElementById('resultados-av1'),
-    paginacion: document.getElementById('pagination-directorio-av1'),
-    filtrosContainer: document.getElementById('filtros-av1'),
-    btnFiltrosMobile: document.getElementById('btnfiltrosav1'),
-    btnFiltrar: document.getElementById('btn-filtrar-av1'),
-    btnFuenteDirectorio: document.getElementById('btn-fuente-directorio-av1'),
-    contador: document.getElementById('contador-av1'),
-    initLoading: document.getElementById('init-loading-av1'),
-    totalResultados: document.getElementById('total-resultados-av1'),
-    filtrosSeleccionados: document.getElementById('filtrosseleccionados'),
-    btnLimpiarFiltros: document.getElementById('btn-limpiar-filtros-av1'),
-    slider: {
-        min: document.getElementById('ano-min'),
-        max: document.getElementById('ano-max'),
-        valMin: document.getElementById('ano-min-val'),
-        valMax: document.getElementById('ano-max-val')
+    get resultados() { return document.getElementById('resultados-av1'); },
+    get paginacion() { return document.getElementById('pagination-directorio-av1'); },
+    get filtrosContainer() { return document.getElementById('filtros-av1'); },
+    get btnFiltrosMobile() { return document.getElementById('btnfiltrosav1'); },
+    get btnFiltrar() { return document.getElementById('btn-filtrar-av1'); },
+    get btnFuenteDirectorio() { return document.getElementById('btn-fuente-directorio-av1'); },
+    get contador() { return document.getElementById('contador-av1'); },
+    get initLoading() { return document.getElementById('init-loading-av1'); },
+    get totalResultados() { return document.getElementById('total-resultados-av1'); },
+    get filtrosSeleccionados() { return document.getElementById('filtrosseleccionados'); },
+    get btnLimpiarFiltros() { return document.getElementById('btn-limpiar-filtros-av1'); },
+    get slider() {
+        return {
+            min: document.getElementById('ano-min'),
+            max: document.getElementById('ano-max'),
+            valMin: document.getElementById('ano-min-val'),
+            valMax: document.getElementById('ano-max-val')
+        };
     }
 };
 

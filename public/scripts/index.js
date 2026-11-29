@@ -74,7 +74,11 @@ window.__seccionCache = (() => {
       clearTimeout(timer);
       timer = setTimeout(() => {
         const m = mainActual();
-        if (m && m.innerHTML.length > 200) html.set(clave(), m.innerHTML);
+        // No cachear HTML que aún muestra placeholders de carga: si se
+        // restaurara, la sección quedaría clavada en "Iniciando servidores".
+        if (m && m.innerHTML.length > 200 && !m.innerHTML.includes('init-loading')) {
+          html.set(clave(), m.innerHTML);
+        }
       }, 900);
     });
     observer.observe(main, { childList: true, subtree: true });
@@ -89,6 +93,11 @@ window.__seccionCache = (() => {
     if (guardado) {
       main.innerHTML = guardado;
       cargadas.add(clave());
+      // Las tarjetas restauradas pueden traer data-observed de nodos ya
+      // destruidos: limpiarlo y re-observar para que reciban .show.
+      main.querySelectorAll('.anime-card[data-observed]:not(.show)')
+        .forEach(c => c.removeAttribute('data-observed'));
+      observerAnimeCards();
     }
     observar(main);
   });
