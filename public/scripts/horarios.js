@@ -2,7 +2,6 @@ import { observerAnimeCards, aplicarViewTransition } from './utils.js';
 
 let scheduleData = [];
 let currentDay = '';
-let eventsBound = false;
 
 const API_URL = '/api/schedule';
 const CACHE_KEY = 'cache-horarios';
@@ -240,9 +239,11 @@ const processData = (data, isInitial = false) => {
     renderButtons();
     renderInitialGrid();
     
-    if (!eventsBound && DOM.search) {
+    // dataset.bound vive en el elemento: muere con el DOM en cada swap,
+    // así que el listener se re-liga solo cuando el input es nuevo.
+    if (DOM.search && !DOM.search.dataset.bound) {
+      DOM.search.dataset.bound = '1';
       DOM.search.addEventListener('input', (e) => applyFilter(e.target.value));
-      eventsBound = true;
     }
   }
 };
@@ -259,6 +260,10 @@ const init = async () => {
       localStorage.removeItem(CACHE_KEY);
     }
   }
+
+  // Sección ya cargada esta sesión: processData del caché local ya pintó
+  // botones y tarjetas; no repetir el fetch a /api/schedule.
+  if (window.__seccionCache?.restaurada()) return;
 
   try {
     const response = await fetch(API_URL);
