@@ -4,8 +4,11 @@
 // compartido, asi que solo se renderiza donde se pida explicitamente.
 interface Props {
   mostrarContinuarViendo?: boolean;
+  /** En vanilla anime/ver el sidebar era drawer (hamburguesa) sin boton
+      colapsar; solo las secciones con sidebar permanente lo tenian. */
+  mostrarColapsar?: boolean;
 }
-const { mostrarContinuarViendo = false } = Astro.props;
+const { mostrarContinuarViendo = false, mostrarColapsar = true } = Astro.props;
 ---
 <aside class="sidebar">
     <ul>
@@ -65,6 +68,7 @@ const { mostrarContinuarViendo = false } = Astro.props;
             </div>
           </div>
           )}
+          {mostrarColapsar && (
           <div id="Colapsar-btn-container">
           <button type="button" title="Expandir" id="Colapsar-aside">
             <svg width="69" height="69" viewBox="0 0 69 69" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -75,6 +79,7 @@ const { mostrarContinuarViendo = false } = Astro.props;
 <span>Colapsar</span>
 </button>
 </div>
+          )}
   </aside>
 
     <script is:inline>

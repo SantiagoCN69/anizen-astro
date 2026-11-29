@@ -32,7 +32,7 @@ const { styles = [], script, indexCss = true, sectionId, ...baseProps } = Astro.
   <div id="destellosfondo"></div>
   <Header />
   <!-- anime/ver (indexCss=false) si llevaban "Continuar viendo" en su sidebar. -->
-  <Sidebar mostrarContinuarViendo={!indexCss} />
+  <Sidebar mostrarContinuarViendo={!indexCss} mostrarColapsar={indexCss} />
 
   {indexCss ? (
     // En el SPA vanilla el contenido vivía dentro de <section class="content-section">
