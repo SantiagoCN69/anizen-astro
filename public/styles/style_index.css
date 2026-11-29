@@ -128,7 +128,6 @@
   background-color: rgba(var(--bgti), .8);
   backdrop-filter: blur(30px);
   -webkit-backdrop-filter: blur(10px);
-  animation: aparecer2 .3s forwards;
 }
 
 /* Botones floating */
@@ -222,7 +221,6 @@
   justify-content: space-around;
   background-color: var(--b);
   border-top: 1px solid rgba(var(--bgt), .1);
-  animation: aparecer2 .25s ease;
 }
 
 /* Botones bottom */
@@ -255,17 +253,6 @@
 }
 
 /* ================= ANIMACIONES ================= */
-@keyframes aparecer2 {
-  from {
-    transform: translate(-50%, 100%) scale(.8);
-    opacity: 0;
-  }
-  to {
-    transform: translate(-50%, 0) scale(1); /* Mantiene el translateX(-50%) original */
-    opacity: 1;
-  }
-}
-
 @keyframes aparecer {
   from {
     opacity: 0;
