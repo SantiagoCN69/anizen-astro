@@ -520,8 +520,10 @@ window.handlesearchChange = function () {
   let search = decodeURIComponent(window.location.search.split(/[?&]/)[1] || '');
 
   if (!search) {
+    // Sin replaceState: escribir ?Ultimos-Episodios aqui hacia parpadear la
+    // URL en cada tecleo de la busqueda (primero esto, luego
+    // ?Busqueda-Resultados). '/' ya muestra Ultimos-Episodios por defecto.
     search = 'Ultimos-Episodios';
-    history.replaceState(null, '', '?Ultimos-Episodios');
   }
 
   document.querySelectorAll('.content-section').forEach(sec => sec.classList.add('hidden'));

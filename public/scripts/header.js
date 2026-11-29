@@ -694,9 +694,11 @@ if (!busquedaInput) return;
 
     if (!valor || valor.length < 2) {
       if (isIndexPage) {
-        // La URL debe volver a la sección por defecto antes de que
-        // handlesearchChange (dentro de limpiarVistaIndexPage) la lea.
-        history.replaceState(null, '', '?Ultimos-Episodios');
+        // Solo reescribir la URL si estábamos en resultados: evita el
+        // parpadeo ?Ultimos-Episodios -> ?Busqueda-Resultados al teclear.
+        if (location.search === '?Busqueda-Resultados') {
+          history.replaceState(null, '', '?Ultimos-Episodios');
+        }
         limpiarVistaIndexPage(loadingSpan, contadorSpan, seccionResultados, resultadosContainer);
       } else {
         limpiarVistaAnimePage();
