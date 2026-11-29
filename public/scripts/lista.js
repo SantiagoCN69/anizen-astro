@@ -65,14 +65,20 @@ function actualizarIndicador() {
 
 async function cargarLista(key) {
   const lista = LISTAS[key];
-  if (!lista || lista.cargada) return;
-  lista.cargada = true;
-
-  // lista.cargada persiste entre swaps: en visitas siguientes se salta el
-  // fetch y el HTML restaurado por __seccionCache llena el panel.
+  if (!lista) return;
 
   const container = document.getElementById(lista.containerId);
   if (!container) return;
+
+  // lista.cargada persiste entre swaps, pero si la carga anterior murió con
+  // el DOM (saliste a mitad de fetch o el HTML no se cacheó), el panel
+  // sigue mostrando el placeholder: hay que recargar o queda "Cargando"
+  // para siempre.
+  if (lista.cargada && container.querySelector('.init-loading-servidores')) {
+    lista.cargada = false;
+  }
+  if (lista.cargada) return;
+  lista.cargada = true;
 
   await cargarDatos(container, lista.docRef(), lista.limite, 0, null, lista.orden);
 
