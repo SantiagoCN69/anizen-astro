@@ -4,7 +4,9 @@ import { mostrarSeccionDesdesearch } from './index.js';
 // --- CONSTANTES GLOBALES ---
 const API_BASE_URL = '/api/browse?source=animeav1';
 const CACHE_KEY = 'animes_cache_directorio';
-const URL_PARAMS = new URLSearchParams(window.location.search);
+// let + se refresca en cada astro:page-load: el módulo persiste entre
+// view transitions pero la URL (y sus ?filtros) cambia con cada swap.
+let URL_PARAMS = new URLSearchParams(window.location.search);
 
 // Mapeos de valores (géneros ahora se usan directamente como texto)
 const MAPA_TIPOS = { 'tv': 'tv-anime', 'movie': 'pelicula', 'special': 'especial', 'ova': 'ova' };
@@ -388,6 +390,9 @@ function bindFilterEvents() {
 
 async function cargarAnimesConCache() {
     localStorage.removeItem("animes_cache");
+    // La página actual también es estado de módulo: sin URL_PARAMS.page
+    // debe volver a 1 (p.ej. venías de ?page=3 y entras a ?genre=drama).
+    currentPage = URL_PARAMS.has('page') ? parseInt(URL_PARAMS.get('page')) : 1;
     const hasFilters = ['letter', 'genre', 'minYear', 'maxYear', 'category', 'status', 'order', 'page'].some(f => URL_PARAMS.has(f));
     
 if (hasFilters) {
@@ -511,6 +516,9 @@ function inicializarFiltrosDesdeURL() {
 // astro:page-load y se autolimita a la página del directorio.
 document.addEventListener('astro:page-load', () => {
     if (!document.getElementById('main-directorio-av1')) return;
+    // La URL puede cambiar entre swaps (?genre=drama, ?page=2...): releer
+    // los params antes de decidir si hay filtros que aplicar.
+    URL_PARAMS = new URLSearchParams(window.location.search);
     document.querySelectorAll('.filtro-opciones').forEach(f => f.addEventListener('click', e => e.stopPropagation()));
     bindFilterEvents();
     // Si la sección ya se cargó esta sesión, index.js restauró su HTML:
