@@ -56,7 +56,16 @@ window.__seccionCache = (() => {
   let observer = null;
   let timer = null;
 
-  const clave = () => location.pathname + location.search;
+  // Normalizar: en home el router hace replaceState a ?Ultimos-Episodios,
+  // pero la home también se visita como '/'. Sin esto serían claves
+  // distintas y el caché fallaría.
+  const clave = () => {
+    let p = location.pathname || '/';
+    if (p === '/index.html') p = '/';
+    let s = location.search;
+    if (p === '/' && (!s || s === '?Ultimos-Episodios')) s = '';
+    return p + s;
+  };
   const mainActual = () => document.querySelector('.content-section main') || document.querySelector('main');
 
   const observar = (main) => {
@@ -128,7 +137,7 @@ document.addEventListener('authStateReady', () => {
   // usuario cerró sesión (o expiró) las secciones habrían renderizado con el
   // userID viejo. Al resolverse auth hay que repintar "Continuar viendo".
   if (esInicio() && typeof cargarUltimosCapsVistos === 'function') {
-    cargarUltimosCapsVistos();
+    cargarUltimosCapsVistos(true);
   }
 });
 
@@ -398,14 +407,21 @@ export function mostrarSeccionDesdesearch() {
   actualizarIndicadorActivo();
   actualizarIndicadorNav();
 
+  // Sección restaurada desde el caché de sesión: el HTML ya trae los
+  // episodios/continuar viendo renderizados, no repetir los fetch.
+  const cacheSession = window.__seccionCache?.restaurada?.() ?? false;
+
 if (id === 'Ultimos-Episodios') {
+  // cargarHeroSlider se llama siempre: en revisitas su rama de caché solo
+  // re-vincula los controles sobre el HTML restaurado (sin fetch ni IA).
   if (!heroSliderCargado) {
     cargarHeroSlider();
     heroSliderCargado = true;
   }
   // Se re-genera en cada visita a Inicio: se pide un ranking al azar
-  // directamente a la API y se baraja de nuevo.
-  cargarPopularesPreview();
+  // directamente a la API y se baraja de nuevo. Se salta si la sección
+  // ya está cacheada en sesión.
+  if (!cacheSession) cargarPopularesPreview();
 }
 
 const sectionConfig = {
@@ -421,7 +437,7 @@ const sectionConfig = {
 };
 
 const config = sectionConfig[id];
-if (config && !config.flag()) {
+if (config && !config.flag() && !cacheSession) {
   config.load();
   config.setFlag();
 }
@@ -678,7 +694,7 @@ function actualizarTarjetaContinuarViendo(card, data) {
   if (meta) meta.textContent = `${capsVistos}/${total} eps`;
 }
 
-async function cargarUltimosCapsVistos() {
+async function cargarUltimosCapsVistos(forzar = false) {
   const sectionsidebar  = document.getElementById('continuar-viendo-sidebar')
   const ultimosCapsContainer = document.getElementById('ultimos-caps-viendo');
   if (!ultimosCapsContainer) return;
@@ -727,6 +743,11 @@ async function cargarUltimosCapsVistos() {
     renderizarBotones(cachedData);
     inicializarContinuarViendo();
   }
+
+  // Sección restaurada desde el caché de sesión: el render localStorage de
+  // arriba ya dejó la UI lista; no repetir la consulta a Firestore.
+  // authStateReady llama con forzar=true para reflejar login/logout real.
+  if (!forzar && window.__seccionCache?.restaurada()) return;
 
   try {
     const ref = collection(db, "usuarios", userID, "caps-vistos");
@@ -1126,6 +1147,20 @@ function aplicarFondoSlide(slide) {
 async function cargarHeroSlider() {
   const container = document.getElementById('hero-slider');
   if (!container) return;
+
+  // HTML restaurado por __seccionCache: re-vincular autoplay/flechas/swipe
+  // sobre los slides existentes, sin refetchear el JSON ni regenerar los
+  // slides personalizados de la IA.
+  if (window.__seccionCache?.restaurada()) {
+    const slides = container.querySelectorAll('.hero-slide');
+    if (slides.length) {
+      container.classList.remove('hidden');
+      initHeroSliderControls(container, slides.length);
+      const activo = container.querySelector('.hero-slide.active');
+      if (activo) aplicarFondoSlide(activo);
+    }
+    return;
+  }
 
   // Despierta el backend de IA mientras cargan los banners,
   // para que esté listo si hay que generar slides personalizados.
