@@ -88,9 +88,20 @@ body:not(.animaciones-off) header {
   border-color: transparent;
 }
 }
-.sidebar.active ~ header {
-  background: var(--b);
-  border-color: var(--br);
+/* En Astro el DOM es header -> aside.sidebar (en vanilla era al reves),
+   asi que .sidebar.active ~ header nunca matcheaba. Se usa :has(). */
+@media (max-width: 600px) {
+  body:has(.sidebar.active) header {
+    background: var(--b);
+    border-color: var(--br);
+  }
+}
+
+/* El indicador deslizante del menu activo no aplica en anime/ver
+   (sidebar drawer): se oculta pero sigue en el DOM para el JS. */
+.sidebar .active-indicator,
+.sidebar .active-indicator.visible {
+  opacity: 0 !important;
 }
 
 .title {
