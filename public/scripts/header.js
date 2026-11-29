@@ -1,4 +1,4 @@
-import { observerAnimeCards, crearAnimeCard, attachWheelScrollHorizontal, scrollFilaUnaTarjeta } from './utils.js';
+import { observerAnimeCards, crearAnimeCard, attachWheelScrollHorizontal, scrollFilaUnaTarjeta, navegar } from './utils.js';
 import { IA_SECTION_HTML, attachIaGridWheelScroll, loadIaRecommendationsIntoGrid } from './ai-recommendations.js';
 
 const TEXTOS_CARGA_SERVIDORES = [
@@ -125,12 +125,14 @@ let busquedaInput = null;
 
 function refrescarContextoHeader() {
   const pathname = location.pathname;
-  isAnimePage = pathname.endsWith('/anime.html') || pathname.endsWith('anime.html') || pathname.endsWith('anime');
-  isVerPage = pathname.endsWith('/ver.html') || pathname.endsWith('ver.html') || pathname.endsWith('ver');
-  isIndexPage = pathname === '/' || pathname.endsWith('/index.html');
   busquedasContainer = document.getElementById('busquedas');
   animeDetails = document.querySelector('.anime-details');
   verAnime = document.getElementById('main-ver');
+  // Las fichas usan rutas /slug y /ver/slug/cap: el pathname no contiene
+  // 'anime'/'ver', así que la detección se hace también por el DOM.
+  isAnimePage = pathname.endsWith('/anime.html') || pathname.endsWith('anime.html') || pathname.endsWith('anime') || !!animeDetails;
+  isVerPage = pathname.endsWith('/ver.html') || pathname.endsWith('ver.html') || pathname.endsWith('ver') || !!verAnime;
+  isIndexPage = pathname === '/' || pathname.endsWith('/index.html');
   sidebar = document.querySelector('.sidebar');
   menuBtn = document.getElementById('menu-toggle');
   disqusThread = document.getElementById('disqus_thread');
@@ -696,6 +698,15 @@ if (!busquedaInput) return;
       return;
     }
 
+    // Páginas de sección (rutas reales, sin #busquedas ni sección SPA):
+    // la búsqueda vive en el home. Se guarda el término y se navega a la
+    // sección de resultados; el page-load del home la retoma.
+    if (!isIndexPage && !busquedasContainer) {
+      sessionStorage.setItem('busquedaPendiente', valor);
+      navegar('/?Busqueda-Resultados');
+      return;
+    }
+
     if (isIndexPage) {
       document.querySelectorAll('.content-section').forEach(sec => {
         if (sec.id !== 'Busqueda-Resultados' && !sec.classList.contains('hidden')) sec.classList.add('hidden');
@@ -825,4 +836,15 @@ document.addEventListener('astro:page-load', () => {
   refrescarContextoHeader();
   vincularBotonesHeader();
   vincularBusqueda();
+
+  // Búsqueda pendiente proveniente de una página de sección: se navegó al
+  // home con ?Busqueda-Resultados y aquí se retoma el término guardado.
+  const pendiente = sessionStorage.getItem('busquedaPendiente');
+  if (pendiente && isIndexPage) {
+    sessionStorage.removeItem('busquedaPendiente');
+    if (busquedaInput) {
+      busquedaInput.value = pendiente;
+      busquedaInput.dispatchEvent(new Event('input'));
+    }
+  }
 });

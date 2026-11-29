@@ -40,7 +40,12 @@ const { styles = [], script, indexCss = true, sectionId, ...baseProps } = Astro.
     // romper el width:100% de los <main> internos.
     <div class="content-section" id={sectionId}><slot /></div>
   ) : (
-    <slot />
+    // anime/ver: el div #busquedas aloja los resultados inline del header
+    // (en vanilla existia entre </main> y <footer>).
+    <>
+      <slot />
+      <div id="busquedas"></div>
+    </>
   )}
 
   <Footer />
