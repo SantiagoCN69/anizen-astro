@@ -169,9 +169,8 @@ body:not(.animaciones-off) header {
   background-color: var(--btn);
 }
 .anime-details {
-  width: fit-content;
   padding-top: calc(80px + 6rem);
-  margin-inline: 2rem;
+  padding-inline: 2rem;
   display: grid;
   grid-template-columns: minmax(200px, 20%) minmax(0, calc(80% - 25px));
   /* grid-template-rows: auto auto auto; */
@@ -1567,7 +1566,7 @@ margin-bottom: 2.5rem;
   box-shadow: 0 0 0 transparent;
 }
 .anime-details {
-  margin-inline: 1rem;
+  padding-inline: 1rem;
   padding-top: calc(80px + 2rem);
   grid-template-columns: minmax(150px, 1fr);
   grid-template-rows: auto auto auto auto auto;
