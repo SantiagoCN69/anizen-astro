@@ -33,16 +33,16 @@ export function aplicarViewTransition(id, ratingHtml, clickedElement = null) {
   }
 }
 
-const header = document.querySelector('header');
-const sidebar = document.querySelector('.sidebar');
-const indexpagination = document.querySelector('#indexpagination');
 const scrollOffset = 30;
 
 const handleScroll = () => {
   const shouldScroll = window.scrollY > scrollOffset && !document.body.classList.contains('animaciones-off');
-  header.classList.toggle('scrolled', shouldScroll);
-  sidebar.classList.toggle('scrolled', shouldScroll);
-  indexpagination?.classList.toggle('scrolled', shouldScroll);
+  // Las referencias se resuelven en cada scroll: los módulos persisten
+  // entre view transitions pero el DOM se reemplaza, así que cachear
+  // header/sidebar dejaría la clase 'scrolled' sobre nodos muertos.
+  document.querySelector('header')?.classList.toggle('scrolled', shouldScroll);
+  document.querySelector('.sidebar')?.classList.toggle('scrolled', shouldScroll);
+  document.querySelector('#indexpagination')?.classList.toggle('scrolled', shouldScroll);
 };
 
 window.addEventListener('load', handleScroll);
